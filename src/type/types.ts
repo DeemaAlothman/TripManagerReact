@@ -1,0 +1,150 @@
+// UserRole values
+const UserRole = {
+  Admin: "admin",
+  Booking: "booking",
+  Security: "security",
+  Ops: "ops",
+} as const;
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
+
+// TripStatus values
+const TripStatus = {
+  Scheduled: "scheduled",
+  Boarding: "boarding",
+  Departed: "departed",
+  Canceled: "canceled",
+  Completed: "completed",
+} as const;
+export type TripStatus = (typeof TripStatus)[keyof typeof TripStatus];
+
+// SeatStatus values
+const SeatStatus = {
+  Available: "available",
+  Held: "held",
+  Reserved: "reserved",
+  Blocked: "blocked",
+} as const;
+export type SeatStatus = (typeof SeatStatus)[keyof typeof SeatStatus];
+
+// Gender values
+const Gender = {
+  Male: "M",
+  Female: "F",
+} as const;
+export type Gender = (typeof Gender)[keyof typeof Gender];
+
+// ScanMethod values
+const ScanMethod = {
+  Manual: "manual",
+  QR: "qr",
+  NFC: "nfc",
+  Other: "other",
+} as const;
+export type ScanMethod = (typeof ScanMethod)[keyof typeof ScanMethod];
+
+export interface User {
+  id: string; // BigInt represented as string
+  name: string;
+  phone?: string;
+  role: UserRole;
+  passwordHash?: string;
+  createdAt: string; // DateTime as ISO string
+  updatedAt: string;
+  refreshTokens: string[];
+}
+
+export interface BusType {
+  id: number;
+  name: string;
+  seatCountDeclared: number; // عدد المقاعد المعلن
+  seatCountActual: number; // عدد المقاعد الفعلي
+}
+
+
+export interface Seat {
+  id: number;
+  busTypeId: number;
+  busType?: BusType; // Optional
+  row: number;
+  col: number;
+}
+
+export interface Trip {
+  id: string; // BigInt
+  busTypeId: number;
+  busType?: BusType; // Optional
+  departureDt: string; // DateTime
+  originLabel?: string;
+  destinationLabel?: string;
+  durationMinutes?: number;
+  driverName?: string;
+  status: TripStatus;
+  createdBy: string; // BigInt
+  creator?: User; // Optional
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TripSeat {
+  tripId: string; // BigInt
+  seatId: number;
+  trip?: Trip; // Optional
+  seat?: Seat; // Optional
+  status: SeatStatus;
+}
+
+export interface Reservation {
+  id: string; // BigInt
+  tripId: string; // BigInt
+  trip?: Trip; // Optional
+  seatId: number;
+  seat?: Seat; // Optional
+  passengerName: string;
+  phone?: string;
+  boardingPoint?: string;
+  notes?: string;
+  paid: boolean;
+  amount: number; // Decimal as number
+  createdBy: string; // BigInt
+  creator?: User; // Optional
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SecurityLog {
+  id: string; // BigInt
+  tripId: string; // BigInt
+  trip?: Trip; // Optional
+  reservationId?: string; // BigInt
+  reservation?: Reservation; // Optional
+  nationalId: string;
+  firstName: string;
+  lastName: string;
+  fatherName?: string;
+  motherName?: string;
+  birthDate?: string; // DateTime
+  gender: Gender;
+  issuePlace?: string;
+  phone?: string;
+  scanMethod: ScanMethod;
+  notes?: string;
+  recordedAt: string; // DateTime
+  recordedBy: string; // BigInt
+  recorder?: User; // Optional
+}
+
+export interface AuthResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface Credentials {
+  phone: string;
+  password: string;
+}
+
+export interface PasswordChangeData {
+  oldPassword: string;
+  newPassword: string;
+}
