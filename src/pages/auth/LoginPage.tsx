@@ -1,19 +1,58 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Phone, Lock } from "lucide-react";
 
+const UserRole = {
+  Admin: "admin",
+  Booking: "booking",
+  Security: "security",
+  Ops: "ops",
+} as const;
+
 const LoginPage: React.FC = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const { login, loading, error } = useAuth();
+
+  const { login, loading, error, user } = useAuth();
   const navigate = useNavigate();
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   await login(phone, password);
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // مسح أي توكن قديم
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+
     await login(phone, password);
-    if (!error) navigate("/admin");
   };
+  // استخدام useEffect لمراقبة تغير user
+  useEffect(() => {
+    if (user) {
+      switch (user.role) {
+        case UserRole.Admin:
+          navigate("/admin");
+          break;
+        case UserRole.Ops:
+          navigate("/ops");
+          break;
+        case UserRole.Security:
+          navigate("/security");
+          break;
+        case UserRole.Booking:
+          navigate("/booking");
+          break;
+        default:
+          navigate("/");
+      }
+    }
+  }, [user, navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-white">
@@ -27,7 +66,6 @@ const LoginPage: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Phone */}
           <div>
             <label className="block text-sm font-semibold text-gray-700">
               Phone
@@ -48,7 +86,6 @@ const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-sm font-semibold text-gray-700">
               Password
@@ -69,7 +106,6 @@ const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}

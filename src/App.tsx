@@ -6,13 +6,44 @@ import {
   Navigate,
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import AdminDashboard from "./pages/AdminDashboard";
+
+// ===== صفحات عامة =====
 import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
 import RefreshPage from "./pages/auth/RefreshPage";
-import UsersPage from "./pages/admin/userspage"; // ✅ تأكد من اسم الملف UsersPage بحرف كبير
 import "./index.css";
+
+import TripDetailPage from "./pages/booking/TripDetailPage";
+// ===== صفحات الأدمن =====
+import AdminDashboard from "./pages/AdminDashboard";
+import UsersPage from "./pages/admin/userspage";
 import BusTypesPage from "./pages/admin/BusTypesPage";
+import MyProfilePage from "./pages/admin/MyProfilePage";
+import TripsPage from "./pages/admin/TripsPage";
+import DashboardHome from "./pages/DashboardHome";
+import SecurityLogsPage from "./pages/admin/SecurityLogsPage";
+import SecurityLogDetailPage from "./pages/admin/SecurityLogDetailPage";
+
+// ===== صفحات موظف الحجز =====
+import BookingDashboard from "./pages/booking/BookingDashboard";
+// لاحقاً رح تنشئي صفحات فرعية للحجز
+import BookingTripsPage from "./pages/booking/BookingTripsPage";
+import BookingHome from "./pages/BookingHome";
+import BookingTripEditPage from "./pages/booking/BookingTripEditPage";
+import BookingTripCreatePage from "./pages/booking/BookingTripCreatePage";
+import BookingReservationCreatePage from "./pages/booking/BookingReservationCreatePage";
+import BookingReservationsPage from "./pages/booking/BookingReservationsPage";
+import BookingReservationEditPage from "./pages/booking/BookingReservationEditPage";
+import OpsDashboard from "./pages/ops/OpsDashboard";
+import OpsHome from "./pages/OpsHome";
+import OpsCreateTripPage from "./pages/ops/OpsCreateTripPage";
+import OpsTripsPage from "./pages/ops/OpsTripPage";
+import OpsEditTripPage from "./pages/ops/OpsEditTripPage";
+import SecurityHome from "./pages/SecurityHome";
+import SecurityDashboard from "./pages/security/SecurityDashboard";
+import SecurityCreateLogPage from "./pages/security/SecurityCreateLogPage";
+// import BookingSeatMapPage from "./pages/booking/BookingSeatMapPage";
+// import BookingCustomersPage from "./pages/booking/BookingCustomersPage";
 
 const App: React.FC = () => {
   return (
@@ -32,29 +63,88 @@ const AppRoutes: React.FC = () => {
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/refresh" element={<RefreshPage />} />
 
-      {/* صفحات الأدمن كلها تحت AdminDashboard */}
+      {/* ====== لوحة الأدمن ====== */}
       <Route
         path="/admin"
         element={
           <ProtectedRoute>
-            <AdminDashboard />{" "}
-            {/* ✅ هذا Layout فيه Sidebar + Header + Outlet */}
+            <AdminDashboard />
           </ProtectedRoute>
         }
       >
-        {/* الصفحة الرئيسية للـ Dashboard */}
-        <Route index element={<div>Welcome to Admin Dashboard</div>} />
+        {/* الصفحة الرئيسية */}
+        <Route index element={<DashboardHome />} />
 
-        {/* صفحة المستخدمين */}
+        {/* الصفحات الداخلية */}
+        <Route path="me" element={<MyProfilePage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="bus-types" element={<BusTypesPage />} />
-
-        {/* تقدر تضيف صفحات ثانية هون */}
-        {/* <Route path="trips" element={<TripsPage />} /> */}
-        {/* <Route path="security-logs" element={<SecurityLogsPage />} /> */}
+        <Route path="trips" element={<TripsPage />} />
+        <Route path="trips/:tripId" element={<TripDetailPage />} />
+        <Route path="security-logs" element={<SecurityLogsPage />} />
+        <Route path="security-logs/:id" element={<SecurityLogDetailPage />} />
       </Route>
 
-      {/* إعادة التوجيه للـ login كـ default */}
+      <Route
+        path="/booking"
+        element={
+          <ProtectedRoute>
+            <BookingDashboard />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<BookingHome />} />
+
+        <Route path="trips" element={<BookingTripsPage />} />
+        <Route path="trips/create" element={<BookingTripCreatePage />} />
+        <Route path="trips/:tripId" element={<TripDetailPage />} />
+        <Route path="trips/:tripId/edit" element={<BookingTripEditPage />} />
+        <Route
+          path="trips/:tripId/reservations/create"
+          element={<BookingReservationCreatePage />}
+        />
+
+        <Route path="reservations" element={<BookingReservationsPage />} />
+        <Route
+          path="reservations/:id/edit"
+          element={<BookingReservationEditPage />}
+        />
+
+        {/* لاحقاً */}
+        {/* <Route path="seats" element={<BookingSeatMapPage />} /> */}
+        {/* <Route path="passengers" element={<BookingPassengersPage />} /> */}
+      </Route>
+      <Route
+        path="/ops"
+        element={
+          <ProtectedRoute>
+            <OpsDashboard />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<OpsHome />} />
+        <Route path="trips" element={<OpsTripsPage />} />
+        <Route path="trips/create" element={<OpsCreateTripPage />} />
+        <Route path="trips/:tripId/edit" element={<OpsEditTripPage />} />{" "}
+        {/* ✅ جديد */}
+      </Route>
+      <Route
+        path="/security"
+        element={
+          <ProtectedRoute>
+            <SecurityDashboard />
+          </ProtectedRoute>
+        }
+      >
+        {/* الصفحة الرئيسية */}
+        <Route index element={<SecurityHome />} />
+
+        {/* السجلات */}
+        <Route path="logs" element={<SecurityLogsPage />} />
+        <Route path="logs" element={<SecurityLogsPage />} />
+        <Route path="logs/create" element={<SecurityCreateLogPage />} />
+      </Route>
+      {/* ====== Default ====== */}
       <Route path="/" element={<Navigate to="/login" />} />
     </Routes>
   );

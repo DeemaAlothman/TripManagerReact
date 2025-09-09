@@ -1,3 +1,4 @@
+// pages/AdminDashboard.tsx
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
@@ -6,15 +7,13 @@ const AdminDashboard: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <AdminSidebar
-        isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={setIsSidebarCollapsed}
-      />
-
+    <div
+      className="flex min-h-screen bg-gradient-to-br from-slate-50 to-slate-100"
+      dir="rtl"
+    >
       <main
         className={`${
-          isSidebarCollapsed ? "ml-16" : "ml-64"
+          isSidebarCollapsed ? "mr-16" : "mr-64"
         } flex-1 transition-all duration-300 ease-in-out`}
       >
         {/* Top Header Bar */}
@@ -22,18 +21,18 @@ const AdminDashboard: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-semibold text-slate-800">
-                Dashboard
+                لوحة التحكم
               </h1>
               <p className="text-sm text-slate-600 mt-1">
-                Welcome back, manage your system efficiently
+                مرحبًا بك مجددًا، إدارة نظامك بكفاءة
               </p>
             </div>
 
-            {/* Header Actions */}
+            {/* Avatar */}
             <div className="flex items-center space-x-4">
               <div className="relative">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">A</span>
+                <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-medium">أ</span>
                 </div>
               </div>
             </div>
@@ -43,15 +42,20 @@ const AdminDashboard: React.FC = () => {
         {/* Main Content Area */}
         <div className="p-6">
           <div className="max-w-7xl mx-auto">
-            {/* Content Container with enhanced styling */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 min-h-[calc(100vh-12rem)] overflow-hidden">
               <div className="p-6">
+                {/* 👇 هون ينعرض محتوى الصفحات الداخلية فقط */}
                 <Outlet />
               </div>
             </div>
           </div>
         </div>
       </main>
+
+      <AdminSidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={setIsSidebarCollapsed}
+      />
     </div>
   );
 };

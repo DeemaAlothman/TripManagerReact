@@ -53,12 +53,18 @@ export interface User {
   refreshTokens: string[];
 }
 
+// export interface BusType {
+//   id: number;
+//   name: string;
+//   seatCountDeclared: number; // عدد المقاعد المعلن
+//   seatCountActual: number; // عدد المقاعد الفعلي
+// }
 export interface BusType {
   id: number;
   name: string;
-  seatCountDeclared: number; // عدد المقاعد المعلن
-  seatCountActual: number; // عدد المقاعد الفعلي
+  seatCount: number;
 }
+
 
 
 export interface Seat {
@@ -70,7 +76,7 @@ export interface Seat {
 }
 
 export interface Trip {
-  id: string; // BigInt
+  id: string; // BigInt → string
   busTypeId: number;
   busType?: BusType; // Optional
   departureDt: string; // DateTime
@@ -79,10 +85,15 @@ export interface Trip {
   durationMinutes?: number;
   driverName?: string;
   status: TripStatus;
-  createdBy: string; // BigInt
-  creator?: User; // Optional
+  createdBy: string;
+  creator?: User;
   createdAt: string;
   updatedAt: string;
+  _count?: { reservations: number };
+
+  reservations?: Reservation[];
+  tripSeats?: TripSeat[];
+  securityLogs?: SecurityLog[];
 }
 
 export interface TripSeat {
@@ -99,6 +110,8 @@ export interface Reservation {
   trip?: Trip; // Optional
   seatId: number;
   seat?: Seat; // Optional
+  row?: number | null; // ✅ أضفناها
+  col?: number | null; // ✅ أضفناها
   passengerName: string;
   phone?: string;
   boardingPoint?: string;
@@ -110,6 +123,8 @@ export interface Reservation {
   createdAt: string;
   updatedAt: string;
 }
+
+
 
 export interface SecurityLog {
   id: string; // BigInt
@@ -147,4 +162,12 @@ export interface Credentials {
 export interface PasswordChangeData {
   oldPassword: string;
   newPassword: string;
+}
+export interface SeatMapSeat {
+  seatId: number;
+  row: number;
+  col: number;
+  reserved: boolean;
+  reservationId?: string;
+  passengerName?: string;
 }

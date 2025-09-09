@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   User,
   Users,
@@ -9,44 +9,68 @@ import {
   ChevronRight,
   LogOut,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext"; // 👈 استدعاء الـ Auth
 
-const AdminSidebar: React.FC = () => {
+interface AdminSidebarProps {
+  isCollapsed: boolean;
+  onToggleCollapse: (value: boolean | ((prev: boolean) => boolean)) => void;
+}
+
+const AdminSidebar: React.FC<AdminSidebarProps> = ({
+  isCollapsed,
+  onToggleCollapse,
+}) => {
   const location = useLocation();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const navigate = useNavigate();
+  const { logout } = useAuth(); // 👈 جلب الدالة من context
 
   const menuItems = [
-    { path: "/admin/me", label: "My Profile", icon: User },
-    { path: "/admin/users", label: "Users", icon: Users },
-    { path: "/admin/bus-types", label: "Bus Types & Seat Maps", icon: Bus },
-    { path: "/admin/trips", label: "Trips", icon: MapPin },
-    { path: "/admin/security-logs", label: "Security Logs", icon: Shield },
+    { path: "/admin/me", label: "ملفي الشخصي", icon: User },
+    { path: "/admin/users", label: "المستخدمون", icon: Users },
+    {
+      path: "/admin/bus-types",
+      label: "أنواع الحافلات وخرائط المقاعد",
+      icon: Bus,
+    },
+    { path: "/admin/trips", label: "الرحلات", icon: MapPin },
+    { path: "/admin/security-logs", label: "سجلات الأمان", icon: Shield },
   ];
 
   const isActiveRoute = (path: string) => {
     return location.pathname === path;
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout(); // 👈 تنفيذ الخروج
+      navigate("/login"); // 👈 إعادة التوجيه
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
+
   return (
     <div
       className={`${
         isCollapsed ? "w-16" : "w-64"
-      } h-screen bg-gradient-to-b from-white to-slate-100 text-slate-800 fixed transition-all duration-300 ease-in-out shadow-md border-r border-slate-200`}
+      } h-screen bg-gradient-to-b from-white to-slate-100 text-slate-800 fixed right-0 transition-all duration-300 ease-in-out shadow-md border-l border-slate-200`}
+      dir="rtl"
     >
       {/* Header */}
       <div className="p-4 border-b border-slate-200">
         <div className="flex items-center justify-between">
           {!isCollapsed && (
             <h2 className="text-xl font-bold bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
-              Admin Panel
+              لوحة الإدارة
             </h2>
           )}
           <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
+            onClick={() => onToggleCollapse(!isCollapsed)}
             className="p-1.5 rounded-lg hover:bg-slate-200 transition-colors"
           >
             <ChevronRight
               className={`w-4 h-4 text-slate-600 transition-transform ${
-                isCollapsed ? "" : "rotate-180"
+                isCollapsed ? "rotate-180" : ""
               }`}
             />
           </button>
@@ -81,7 +105,7 @@ const AdminSidebar: React.FC = () => {
                   {!isCollapsed && (
                     <>
                       <span
-                        className={`ml-3 font-medium ${
+                        className={`mr-3 font-medium ${
                           isActive
                             ? "text-white"
                             : "text-slate-700 group-hover:text-emerald-600"
@@ -90,7 +114,7 @@ const AdminSidebar: React.FC = () => {
                         {item.label}
                       </span>
                       {isActive && (
-                        <div className="absolute right-2">
+                        <div className="absolute left-2">
                           <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                       )}
@@ -99,7 +123,7 @@ const AdminSidebar: React.FC = () => {
 
                   {/* Tooltip for collapsed state */}
                   {isCollapsed && (
-                    <div className="absolute left-full ml-2 px-2 py-1 bg-white text-slate-800 border border-slate-200 text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-md">
+                    <div className="absolute right-full mr-2 px-2 py-1 bg-white text-slate-800 border border-slate-200 text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-md">
                       {item.label}
                     </div>
                   )}
@@ -113,16 +137,19 @@ const AdminSidebar: React.FC = () => {
       {/* Bottom Section */}
       <div className="absolute bottom-4 left-0 right-0 px-2">
         <div className="space-y-2">
-          <button className="w-full flex items-center px-3 py-2.5 rounded-lg hover:bg-red-500 transition-colors group bg-slate-100">
+          <button
+            onClick={handleLogout} // 👈 ربط الزر
+            className="w-full flex items-center px-3 py-2.5 rounded-lg hover:bg-red-500 transition-colors group bg-slate-100"
+          >
             <LogOut className="w-5 h-5 text-slate-600 group-hover:text-white" />
             {!isCollapsed && (
-              <span className="ml-3 text-slate-700 group-hover:text-white">
-                Logout
+              <span className="mr-3 text-slate-700 group-hover:text-white">
+                تسجيل الخروج
               </span>
             )}
             {isCollapsed && (
-              <div className="absolute left-full ml-2 px-2 py-1 bg-white text-slate-800 border border-slate-200 text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md">
-                Logout
+              <div className="absolute right-full mr-2 px-2 py-1 bg-white text-slate-800 border border-slate-200 text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md">
+                تسجيل الخروج
               </div>
             )}
           </button>

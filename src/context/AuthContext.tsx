@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from "react";
+import React, { createContext, useState, useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import axios from "axios";
 
@@ -13,7 +13,6 @@ interface AuthContextType {
     role: string,
     password: string
   ) => Promise<void>;
-  refresh: () => Promise<void>;
   logout: () => Promise<void>;
   loading: boolean;
   error: string | null;
@@ -29,28 +28,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [refreshToken, setRefreshToken] = useState<string | null>(
     localStorage.getItem("refreshToken")
   );
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const login = async (phone: string, password: string) => {
-    setLoading(true);
+  // تحميل اليوزر المخزن بأمان
+  useEffect(() => {
     try {
-      const response = await axios.post(
-        "http://localhost:3000/api/auth/login",
-        { phone, password }
-      );
-      setUser(response.data.user);
-      setAccessToken(response.data.accessToken);
-      setRefreshToken(response.data.refreshToken);
-      localStorage.setItem("accessToken", response.data.accessToken);
-      localStorage.setItem("refreshToken", response.data.refreshToken);
-      setError(null);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
-    } finally {
-      setLoading(false);
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        setUser(JSON.parse(savedUser));
+      }
+    } catch (err) {
+      console.error("Failed to parse user from localStorage", err);
+      localStorage.removeItem("user");
     }
-  };
+  }, []);
+const login = async (phone: string, password: string) => {
+  setLoading(true);
+  try {
+    const response = await axios.post("http://localhost:3000/api/auth/login", {
+      phone,
+      password,
+    });
+
+    // استخدم role من response كـ user object
+    const loggedUser = {
+      id: "1", // أو أي قيمة مناسبة
+      role: response.data.role,
+    };
+
+    setUser(loggedUser);
+    setAccessToken(response.data.accessToken);
+    setRefreshToken(response.data.refreshToken);
+
+    localStorage.setItem("accessToken", response.data.accessToken);
+    localStorage.setItem("refreshToken", response.data.refreshToken);
+    localStorage.setItem("user", JSON.stringify(loggedUser));
+
+    setError(null);
+  } catch (err: any) {
+    setError(err.response?.data?.message || "Login failed");
+    setUser(null);
+    setAccessToken(null);
+    setRefreshToken(null);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const signup = async (
     name: string,
@@ -65,28 +89,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { name, phone, role, password }
       );
       setUser(response.data.user);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
       setError(null);
     } catch (err: any) {
       setError(err.response?.data?.message || "Signup failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const refresh = async () => {
-    setLoading(true);
-    try {
-      if (!refreshToken) throw new Error("No refresh token");
-      const response = await axios.post(
-        "http://localhost:3000/api/auth/refresh",
-        { refreshToken }
-      );
-      setAccessToken(response.data.accessToken);
-      localStorage.setItem("accessToken", response.data.accessToken);
-      setError(null);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Refresh failed");
-      logout();
     } finally {
       setLoading(false);
     }
@@ -105,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRefreshToken(null);
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
       setError(null);
     } catch (err: any) {
       setError(err.response?.data?.message || "Logout failed");
@@ -121,7 +128,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshToken,
         login,
         signup,
-        refresh,
         logout,
         loading,
         error,

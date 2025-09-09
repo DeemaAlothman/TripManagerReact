@@ -29,7 +29,9 @@ const BusTypesManager: React.FC = () => {
     useState<ExtendedBusType | null>(null);
   const [seats, setSeats] = useState<Seat[]>([]);
   const [newBusName, setNewBusName] = useState("");
-  const [newSeatCount, setNewSeatCount] = useState<number>(20);
+  // const [newSeatCount, setNewSeatCount] = useState<number>(20);
+  const [newSeatCount, setNewSeatCount] = useState(0);
+
 
   const [rows, setRows] = useState<number>(0);
   const [cols, setCols] = useState<number>(0);
@@ -39,7 +41,7 @@ const BusTypesManager: React.FC = () => {
   // 🟢 رسم المقاعد
   const renderSeatsGrid = () => {
     if (!seats || seats.length === 0)
-      return <p className="text-slate-500">لا توجد مقاعد بعد.</p>;
+      return <p className="text-slate-500 text-right">لا توجد مقاعد بعد.</p>;
 
     const maxRow = Math.max(...seats.map((s) => s.row));
     const maxCol = Math.max(...seats.map((s) => s.col));
@@ -57,7 +59,7 @@ const BusTypesManager: React.FC = () => {
             return (
               <div
                 key={`${rowIdx}-${colIdx}`}
-                className={`w-11 h-11 flex items-center justify-center rounded font-semibold shadow 
+                className={`w-11 h-11 flex items-center justify-center rounded font-semibold shadow text-sm
                 ${
                   seat
                     ? "bg-emerald-500 text-white"
@@ -123,38 +125,48 @@ const BusTypesManager: React.FC = () => {
       setSeats(seatsList ?? []);
       setMessage("✅ تم توليد المقاعد");
     } catch (err: any) {
-      setMessage(err.response?.data?.message || err.message);
+      setMessage(err.response?.data?.message ||  err.message);
     }
   };
 
   return (
-    <div className="p-6">
-      <h2 className="text-emerald-600 font-bold text-xl mb-4">
+    <div className="p-6" dir="rtl">
+      <h2 className="text-emerald-600 font-bold text-xl mb-4 text-right">
         إدارة أنواع الباصات
       </h2>
 
       {message && (
-        <div className="mb-4 p-2 rounded bg-yellow-100 text-slate-800">
+        <div className="mb-4 p-2 rounded bg-yellow-100 text-slate-800 text-right">
           {message}
         </div>
       )}
-
       {/* إضافة نوع باص */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-6 justify-end items-center">
+        {/* اسم نوع الباص */}
         <input
           type="text"
           placeholder="اسم نوع الباص"
           value={newBusName}
           onChange={(e) => setNewBusName(e.target.value)}
-          className="border px-2 py-1 rounded"
+          className="border px-2 py-1 rounded text-right w-40"
         />
-        <input
-          type="number"
-          placeholder="عدد المقاعد"
-          value={newSeatCount}
-          onChange={(e) => setNewSeatCount(Number(e.target.value))}
-          className="border px-2 py-1 rounded w-32"
-        />
+
+        {/* عدد المقاعد */}
+        <div className="relative w-32">
+          <input
+            type="number"
+            value={newSeatCount !== 0 ? newSeatCount : ""}
+            onChange={(e) => setNewSeatCount(Number(e.target.value))}
+            className="border px-2 py-1 rounded w-full text-right"
+          />
+          {newSeatCount === 0 && (
+            <span className="absolute right-2 top-1 text-gray-400 pointer-events-none">
+              عدد المقاعد
+            </span>
+          )}
+        </div>
+
+        {/* زر الإضافة */}
         <button
           onClick={handleCreateBusType}
           className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow"
@@ -165,9 +177,9 @@ const BusTypesManager: React.FC = () => {
 
       {/* جدول الباصات */}
       {loadingBusTypes ? (
-        <p>جاري تحميل أنواع الباصات...</p>
+        <p className="text-right">جاري تحميل أنواع الباصات...</p>
       ) : busTypes && busTypes.length > 0 ? (
-        <table className="min-w-full bg-white border border-slate-200 rounded shadow-sm">
+        <table className="min-w-full bg-white border border-slate-200 rounded shadow-sm text-right">
           <thead className="bg-slate-100 text-slate-700">
             <tr>
               <th className="px-4 py-2 border">#</th>
@@ -197,33 +209,53 @@ const BusTypesManager: React.FC = () => {
           </tbody>
         </table>
       ) : (
-        <p>🚍 لا توجد أنواع باصات حالياً</p>
+        <p className="text-right">🚍 لا توجد أنواع باصات حالياً</p>
       )}
 
       {/* نافذة عرض المقاعد */}
       {showModal && selectedBusType && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-[600px] max-h-[90vh] overflow-y-auto">
-            <h3 className="font-bold text-lg mb-4">
+          <div
+            className="bg-white rounded-lg p-6 w-[600px] max-h-[90vh] overflow-y-auto"
+            dir="rtl"
+          >
+            <h3 className="font-bold text-lg mb-4 text-right">
               خريطة المقاعد: {selectedBusType.name}
             </h3>
 
             {/* إدخال rows/cols */}
-            <div className="flex gap-2 mb-4">
-              <input
-                type="number"
-                placeholder="عدد الصفوف"
-                value={rows}
-                onChange={(e) => setRows(Number(e.target.value))}
-                className="border px-2 py-1 rounded w-32"
-              />
-              <input
-                type="number"
-                placeholder="عدد الأعمدة"
-                value={cols}
-                onChange={(e) => setCols(Number(e.target.value))}
-                className="border px-2 py-1 rounded w-32"
-              />
+            <div className="flex gap-2 mb-4 justify-end">
+              <div className="flex gap-2">
+                {/* عدد الصفوف */}
+                <div className="relative w-32">
+                  <input
+                    type="number"
+                    value={rows !== 0 ? rows : ""}
+                    onChange={(e) => setRows(Number(e.target.value))}
+                    className="border px-2 py-1 rounded w-full text-right"
+                  />
+                  {rows === 0 && (
+                    <span className="absolute right-2 top-1 text-gray-400 pointer-events-none">
+                      عدد الصفوف
+                    </span>
+                  )}
+                </div>
+                {/* عدد الأعمدة */}
+                <div className="relative w-32">
+                  <input
+                    type="number"
+                    value={cols !== 0 ? cols : ""}
+                    onChange={(e) => setCols(Number(e.target.value))}
+                    className="border px-2 py-1 rounded w-full text-right"
+                  />
+                  {cols === 0 && (
+                    <span className="absolute right-2 top-1 text-gray-400 pointer-events-none">
+                      عدد الأعمدة
+                    </span>
+                  )}
+                </div>
+              </div>
+
               <button
                 onClick={handleGenerateSeats}
                 className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded"
@@ -235,7 +267,7 @@ const BusTypesManager: React.FC = () => {
             {/* عرض المقاعد */}
             {renderSeatsGrid()}
 
-            <div className="mt-6 text-right">
+            <div className="mt-6 text-left">
               <button
                 onClick={() => setShowModal(false)}
                 className="bg-red-500 text-white px-4 py-2 rounded"
