@@ -19,3 +19,14 @@ export async function updateBookingTrip(
 ): Promise<Trip> {
   return apiRequest<Trip>(`/booking/trips/${tripId}`, "PATCH", data);
 }
+
+export interface BusType {
+  id: string;
+  name: string;
+  seats: any[]; // ممكن تحدد نوع أفضل لاحقاً
+}
+
+// 🟢 جلب كل أنواع الباصات
+export async function getAllBusesService() {
+  return await apiRequest<BusType[]>("/booking/bus", "GET");
+}

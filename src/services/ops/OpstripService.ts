@@ -61,3 +61,14 @@ export async function getAllTripsService() {
   );
   return result;
 }
+
+export interface BusType {
+  id: string;
+  name: string;
+  seats: any[];
+}
+
+// 🟢 جلب كل أنواع الحافلات
+export async function getAllBusesService() {
+  return await apiRequest<BusType[]>("/ops/bus", "GET");
+}

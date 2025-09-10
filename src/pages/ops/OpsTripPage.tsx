@@ -42,6 +42,8 @@ const OpsTripsPage: React.FC = () => {
               <th className="border px-2 py-1">السائق</th>
               <th className="border px-2 py-1">موعد المغادرة</th>
               <th className="border px-2 py-1">الإجراءات</th>
+              <th className="border px-2 py-1">التفاصيل</th>{" "}
+              {/* العمود الجديد */}
             </tr>
           </thead>
           <tbody>
@@ -67,6 +69,14 @@ const OpsTripsPage: React.FC = () => {
                     className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
                   >
                     حذف
+                  </button>
+                </td>
+                <td className="border px-2 py-1 text-center">
+                  <button
+                    onClick={() => navigate(`/ops/tripDetails/${trip.id}`)}
+                    className="text-emerald-600 hover:underline"
+                  >
+                    التفاصيل
                   </button>
                 </td>
               </tr>

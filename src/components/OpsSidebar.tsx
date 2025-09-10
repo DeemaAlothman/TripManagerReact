@@ -24,9 +24,9 @@ const OpsSidebar: React.FC<OpsSidebarProps> = ({
 
   const menuItems = [
     { path: "/ops/trips", label: "الرحلات", icon: MapPin },
-    { path: "/ops/passengers", label: "الركاب", icon: Users },
-    { path: "/ops/add-passenger", label: "إضافة راكب", icon: UserPlus },
-    { path: "/ops/reports", label: "التقارير", icon: FileText },
+    // { path: "/ops/passengers", label: "الركاب", icon: Users },
+    // { path: "/ops/add-passenger", label: "إضافة راكب", icon: UserPlus },
+    // { path: "/ops/reports", label: "التقارير", icon: FileText },
   ];
 
   const isActiveRoute = (path: string) => location.pathname.startsWith(path);

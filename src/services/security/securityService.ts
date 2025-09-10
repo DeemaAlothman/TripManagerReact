@@ -1,4 +1,3 @@
-// services/security/securityService.ts
 import { apiRequest } from "../../utils/api";
 import type { SecurityLog } from "../../type/types";
 
@@ -6,22 +5,21 @@ import type { SecurityLog } from "../../type/types";
 export async function getSecurityLogsService(params?: {
   tripId?: string;
   date?: string;
+  page?: number;
+  pageSize?: number;
 }) {
   const query = new URLSearchParams(params as any).toString();
-  const result = await apiRequest<SecurityLog[]>(
-    `/security/security-logs${query ? `?${query}` : ""}`,
-    "GET"
-  );
-  return result;
+  return await apiRequest<{
+    total: number;
+    page: number;
+    pageSize: number;
+    items: SecurityLog[];
+  }>(`/security/security-logs${query ? `?${query}` : ""}`, "GET");
 }
 
 // 🟢 جلب سجل واحد
 export async function getSecurityLogService(id: string) {
-  const result = await apiRequest<SecurityLog>(
-    `/security/security-logs/${id}`,
-    "GET"
-  );
-  return result;
+  return await apiRequest<SecurityLog>(`/security/security-logs/${id}`, "GET");
 }
 
 // 🟢 إنشاء سجل جديد
@@ -39,8 +37,7 @@ export async function createSecurityLogService(data: {
   phone?: string;
   notes?: string;
 }) {
-  const result = await apiRequest<SecurityLog>("/security/logs", "POST", data);
-  return result;
+  return await apiRequest<SecurityLog>("/security/logs", "POST", data);
 }
 
 // 🟢 تحديث سجل
@@ -48,12 +45,7 @@ export async function updateSecurityLogService(
   id: string,
   data: Partial<SecurityLog>
 ) {
-  const result = await apiRequest<SecurityLog>(
-    `/security/logs/${id}`,
-    "PATCH",
-    data
-  );
-  return result;
+  return await apiRequest<SecurityLog>(`/security/logs/${id}`, "PATCH", data);
 }
 
 // 🟢 حذف سجل
@@ -63,4 +55,16 @@ export async function deleteSecurityLogService(id: string) {
     "DELETE"
   );
   return result.message;
+}
+
+export interface TripOption {
+  id: string;
+  originLabel: string;
+  destinationLabel: string;
+  departureDt: string;
+}
+
+// 🟢 جلب جميع الرحلات
+export async function getAllTripsService() {
+  return await apiRequest<TripOption[]>("/security/trips", "GET");
 }

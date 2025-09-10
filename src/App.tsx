@@ -42,6 +42,12 @@ import OpsEditTripPage from "./pages/ops/OpsEditTripPage";
 import SecurityHome from "./pages/SecurityHome";
 import SecurityDashboard from "./pages/security/SecurityDashboard";
 import SecurityCreateLogPage from "./pages/security/SecurityCreateLogPage";
+
+import PassengerPage from "./pages/ops/PassengerPage";
+import OpsTripDetailsPage from "./pages/ops/OpsTripDetailsPage";
+import SecurityLogsTestPage from "./pages/security/SecurityLogsPage";
+import SecurityEditLogPage from "./pages/security/SecurityEditLogPage";
+
 // import BookingSeatMapPage from "./pages/booking/BookingSeatMapPage";
 // import BookingCustomersPage from "./pages/booking/BookingCustomersPage";
 
@@ -125,8 +131,10 @@ const AppRoutes: React.FC = () => {
         <Route index element={<OpsHome />} />
         <Route path="trips" element={<OpsTripsPage />} />
         <Route path="trips/create" element={<OpsCreateTripPage />} />
-        <Route path="trips/:tripId/edit" element={<OpsEditTripPage />} />{" "}
-        {/* ✅ جديد */}
+        <Route path="trips/:tripId/edit" element={<OpsEditTripPage />} />
+        {/* ✅ صفحة التفاصيل الجديدة */}
+        <Route path="tripDetails/:tripId" element={<OpsTripDetailsPage />} />
+        <Route path="Passenger/:tripId" element={<PassengerPage />} />
       </Route>
       <Route
         path="/security"
@@ -138,11 +146,11 @@ const AppRoutes: React.FC = () => {
       >
         {/* الصفحة الرئيسية */}
         <Route index element={<SecurityHome />} />
-
         {/* السجلات */}
-        <Route path="logs" element={<SecurityLogsPage />} />
-        <Route path="logs" element={<SecurityLogsPage />} />
+        <Route path="logs" element={<SecurityLogsTestPage />} />
         <Route path="logs/create" element={<SecurityCreateLogPage />} />
+        <Route path="logs/:id/edit" element={<SecurityEditLogPage />} />{" "}
+        {/* ✅ جديد */}
       </Route>
       {/* ====== Default ====== */}
       <Route path="/" element={<Navigate to="/login" />} />

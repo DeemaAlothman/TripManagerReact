@@ -1,7 +1,10 @@
-// pages/booking/BookingTripCreatePage.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { createBookingTrip } from "../../services/booking/tripService";
+import {
+  createBookingTrip,
+  getAllBusesService,
+  type BusType,
+} from "../../services/booking/tripService";
 
 const BookingTripCreatePage: React.FC = () => {
   const [form, setForm] = useState({
@@ -12,9 +15,26 @@ const BookingTripCreatePage: React.FC = () => {
     driverName: "",
     busTypeId: "",
   });
+
+  const [buses, setBuses] = useState<BusType[]>([]);
   const navigate = useNavigate();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // ✅ جلب أنواع الباصات من الباك
+  useEffect(() => {
+    const fetchBuses = async () => {
+      try {
+        const data = await getAllBusesService();
+        setBuses(data);
+      } catch (err) {
+        console.error("Error fetching buses:", err);
+      }
+    };
+    fetchBuses();
+  }, []);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -67,13 +87,22 @@ const BookingTripCreatePage: React.FC = () => {
           onChange={handleChange}
           className="w-full border p-2 rounded"
         />
-        <input
+
+        {/* ✅ اختيار نوع الباص من قائمة */}
+        <select
           name="busTypeId"
-          placeholder="ID نوع الباص"
           value={form.busTypeId}
           onChange={handleChange}
           className="w-full border p-2 rounded"
-        />
+          required
+        >
+          <option value="">اختر نوع الباص</option>
+          {buses.map((bus) => (
+            <option key={bus.id} value={bus.id}>
+              {bus.name} (عدد المقاعد: {bus.seats.length})
+            </option>
+          ))}
+        </select>
 
         <button
           type="submit"

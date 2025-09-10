@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Shield, PlusCircle, LogOut, ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -15,7 +15,13 @@ const SecuritySidebar: React.FC<SecuritySidebarProps> = ({
   const location = useLocation();
   const { logout } = useAuth();
 
-  const isActiveRoute = (path: string) => location.pathname.startsWith(path);
+  // ✅ تحديد الزر الفعّال
+  const isActiveRoute = (path: string) => {
+    if (path === "/security/logs") {
+      return location.pathname === "/security/logs";
+    }
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <div

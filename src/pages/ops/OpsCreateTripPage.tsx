@@ -7,12 +7,28 @@ const OpsCreateTripPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    originLabel: "",
-    destinationLabel: "",
-    driverName: "",
-    departureTime: "",
-    busTypeId: "",
+    مكان_الانطلاق: "",
+    مكان_الوصول: "",
+    اسم_السائق: "",
+    وقت_الانطلاق: "",
+    نوع_الحافلة: "",
   });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createTrip({
+        originLabel: form.مكان_الانطلاق,
+        destinationLabel: form.مكان_الوصول,
+        driverName: form.اسم_السائق,
+        departureTime: form.وقت_الانطلاق,
+        busTypeId: Number(form.نوع_الحافلة),
+      });
+      navigate("/ops/trips");
+    } catch (err) {
+      console.error("فشل إنشاء الرحلة", err);
+    }
+  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -21,39 +37,29 @@ const OpsCreateTripPage: React.FC = () => {
     setForm({ ...form, [name]: value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await createTrip({ ...form, busTypeId: Number(form.busTypeId) });
-      navigate("/ops/trips"); // بعد الإنشاء يرجع لجدول الرحلات
-    } catch (err) {
-      console.error("فشل إنشاء الرحلة", err);
-    }
-  };
-
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">إنشاء رحلة جديدة</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         {[
-          "originLabel",
-          "destinationLabel",
-          "driverName",
-          "departureTime",
-          "busTypeId",
+          { name: "مكان_الانطلاق", label: "مكان الانطلاق" },
+          { name: "مكان_الوصول", label: "مكان الوصول" },
+          { name: "اسم_السائق", label: "اسم السائق" },
+          { name: "وقت_الانطلاق", label: "وقت الانطلاق" },
+          { name: "نوع_الحافلة", label: "نوع الحافلة" },
         ].map((field) => (
-          <div key={field}>
-            <label className="block mb-1">{field}:</label>
+          <div key={field.name}>
+            <label className="block mb-1">{field.label}:</label>
             <input
               type={
-                field === "departureTime"
+                field.name === "وقت_الانطلاق"
                   ? "datetime-local"
-                  : field === "busTypeId"
+                  : field.name === "نوع_الحافلة"
                   ? "number"
                   : "text"
               }
-              name={field}
-              value={(form as any)[field]}
+              name={field.name}
+              value={(form as any)[field.name]}
               onChange={handleChange}
               className="border p-2 w-full"
               required

@@ -171,3 +171,15 @@ export interface SeatMapSeat {
   reservationId?: string;
   passengerName?: string;
 }
+// إضافة هذا داخل types/types.ts
+export interface TripPaymentsSummary {
+  tripId: string;
+  totalPaid: number;
+  paidCount: number;
+  unpaidCount: number;
+}
+// داخل types/types.ts
+export interface AddPassengerData {
+  passengerName: string;
+  seatId?: number | null;
+}
