@@ -9,7 +9,7 @@ import type {
 } from "../../type/types";
 import { fetchTripById } from "../../services/admin/tripService";
 
-const TripDetailPage: React.FC = () => {
+const AdminTripDetailPage: React.FC = () => {
   const { tripId } = useParams<{ tripId: string }>();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -183,4 +183,4 @@ const TripDetailPage: React.FC = () => {
   );
 };
 
-export default TripDetailPage;
+export default AdminTripDetailPage;

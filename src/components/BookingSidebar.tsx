@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronRight, MapPin, Users, ChevronDown, LogOut } from "lucide-react";
+import { ChevronRight, MapPin, Users, ChevronDown, LogOut, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface BookingSidebarProps {
@@ -14,6 +14,8 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({
 }) => {
   const location = useLocation();
   const [isTripsOpen, setIsTripsOpen] = useState(false);
+
+  // ✅ استدعاء hook جوة المكوّن
   const { logout } = useAuth();
 
   const isActiveRoute = (path: string) => location.pathname.startsWith(path);
@@ -47,6 +49,27 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({
       {/* Navigation */}
       <nav className="mt-6 px-2 flex-1">
         <ul className="space-y-2">
+          <li>
+            <Link
+              to="/booking/me"
+              className={`flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ${
+                isActiveRoute("/booking/me")
+                  ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md"
+                  : "hover:bg-slate-200"
+              }`}
+            >
+              <User
+                className={`w-5 h-5 ${
+                  isActiveRoute("/booking/me")
+                    ? "text-white"
+                    : "text-slate-600 group-hover:text-emerald-600"
+                }`}
+              />
+              {!isCollapsed && (
+                <span className="mr-3 font-medium">الملف الشخصي</span>
+              )}
+            </Link>
+          </li>
           {/* الرحلات مع dropdown */}
           <li>
             <button

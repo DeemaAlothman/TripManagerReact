@@ -198,12 +198,12 @@ const OpsTripDetailsPage: React.FC = () => {
                 <td className="p-2">{paymentsSummary.totalPaid}</td>
               </tr>
               <tr className="border-b">
-                <td className="p-2 font-semibold">عدد الركاب المدفوع لهم</td>
+                <td className="p-2 font-semibold">   عدد الركاب الذين قاموا بالدفع</td>
                 <td className="p-2">{paymentsSummary.paidCount}</td>
               </tr>
               <tr>
                 <td className="p-2 font-semibold">
-                  عدد الركاب غير المدفوع لهم
+                      عدد الركاب الذين لم يدفعو
                 </td>
                 <td className="p-2">{paymentsSummary.unpaidCount}</td>
               </tr>

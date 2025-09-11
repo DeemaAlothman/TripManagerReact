@@ -1,13 +1,6 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import {
-  MapPin,
-  Users,
-  UserPlus,
-  FileText,
-  ChevronRight,
-  LogOut,
-} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { MapPin, ChevronRight, LogOut, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface OpsSidebarProps {
@@ -20,16 +13,25 @@ const OpsSidebar: React.FC<OpsSidebarProps> = ({
   onToggleCollapse,
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { logout } = useAuth();
 
   const menuItems = [
+    { path: "/ops/me", label: "ملفي الشخصي", icon: Users },
     { path: "/ops/trips", label: "الرحلات", icon: MapPin },
-    // { path: "/ops/passengers", label: "الركاب", icon: Users },
-    // { path: "/ops/add-passenger", label: "إضافة راكب", icon: UserPlus },
-    // { path: "/ops/reports", label: "التقارير", icon: FileText },
   ];
 
+
   const isActiveRoute = (path: string) => location.pathname.startsWith(path);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login");
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
 
   return (
     <div
@@ -81,7 +83,6 @@ const OpsSidebar: React.FC<OpsSidebarProps> = ({
                         : "text-slate-600 group-hover:text-emerald-600"
                     }`}
                   />
-
                   {!isCollapsed && (
                     <span
                       className={`mr-3 font-medium ${
@@ -93,13 +94,6 @@ const OpsSidebar: React.FC<OpsSidebarProps> = ({
                       {item.label}
                     </span>
                   )}
-
-                  {/* Tooltip عند الطي */}
-                  {isCollapsed && (
-                    <div className="absolute right-full mr-2 px-2 py-1 bg-white text-slate-800 border border-slate-200 text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity shadow-md whitespace-nowrap">
-                      {item.label}
-                    </div>
-                  )}
                 </Link>
               </li>
             );
@@ -110,7 +104,7 @@ const OpsSidebar: React.FC<OpsSidebarProps> = ({
       {/* Logout */}
       <div className="p-4 border-t border-slate-200">
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="flex items-center w-full px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="w-5 h-5 mr-3" />

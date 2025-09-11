@@ -1,25 +1,26 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { MapPin, Users } from "lucide-react";
+import { MapPin, User, Users } from "lucide-react";
 
 const dashboardCards = [
+  {
+    title: "ملفي الشخصي",
+    description: "إدارة معلوماتك الشخصية وتغيير كلمة المرور",
+    icon: User,
+  },
   {
     title: "قائمة الرحلات",
     description: "عرض وإدارة جميع الرحلات",
     icon: MapPin,
-    link: "/booking/trips",
   },
   {
     title: "إنشاء رحلة جديدة",
     description: "إضافة رحلة جديدة للنظام",
     icon: MapPin,
-    link: "/booking/trips/create",
   },
   {
     title: "الحجوزات",
     description: "إدارة حجوزات الركاب",
     icon: Users,
-    link: "/booking/reservations",
   },
 ];
 
@@ -29,10 +30,9 @@ const BookingHome: React.FC = () => {
       {dashboardCards.map((card) => {
         const Icon = card.icon;
         return (
-          <Link
-            to={card.link}
+          <div
             key={card.title}
-            className="p-5 border rounded-xl shadow-sm bg-gradient-to-br from-white to-slate-50 hover:shadow-md transition block"
+            className="p-5 border rounded-xl shadow-sm bg-gradient-to-br from-white to-slate-50 hover:shadow-md transition"
           >
             <div className="flex items-center mb-3">
               <div className="w-10 h-10 bg-emerald-100 text-emerald-600 flex items-center justify-center rounded-lg">
@@ -43,7 +43,7 @@ const BookingHome: React.FC = () => {
               </h3>
             </div>
             <p className="text-slate-600 text-sm">{card.description}</p>
-          </Link>
+          </div>
         );
       })}
     </div>

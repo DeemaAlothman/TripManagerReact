@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { apiRequest } from "../../utils/api";
+import { useSeatMap } from "../../hooks/booking/useSeatMap";
 
 const BookingReservationCreatePage: React.FC = () => {
   const { tripId } = useParams<{ tripId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [passengerName, setPassengerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -13,27 +15,22 @@ const BookingReservationCreatePage: React.FC = () => {
   const [seatId, setSeatId] = useState("");
   const [paid, setPaid] = useState(false);
   const [amount, setAmount] = useState<number>(0);
-  const [availableSeats, setAvailableSeats] = useState<number[]>([]);
-  const [loadingSeats, setLoadingSeats] = useState(true);
 
-  // ✅ تحميل المقاعد المتاحة
+  // ✅ لو جاي من خريطة المقاعد (TripDetailPage)
   useEffect(() => {
-    if (!tripId) return;
-    const loadSeats = async () => {
-      try {
-        const res = await apiRequest<{ availableSeatIds: number[] }>(
-          `/booking/trips/${tripId}/seats/available`,
-          "GET"
-        );
-        setAvailableSeats(res.availableSeatIds || []);
-      } catch (err: any) {
-        alert("خطأ أثناء جلب المقاعد: " + err.message);
-      } finally {
-        setLoadingSeats(false);
-      }
-    };
-    loadSeats();
-  }, [tripId]);
+    const params = new URLSearchParams(location.search);
+    const preSelectedSeat = params.get("seatId");
+    if (preSelectedSeat) {
+      setSeatId(preSelectedSeat);
+    }
+  }, [location]);
+
+  // ✅ جلب خريطة المقاعد
+  const {
+    seats,
+    loading: seatsLoading,
+    error: seatsError,
+  } = useSeatMap(tripId!);
 
   // ✅ إرسال الحجز
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,17 +46,18 @@ const BookingReservationCreatePage: React.FC = () => {
         paid,
         amount,
       });
-      navigate(`/booking/trips/${tripId}`); // رجوع لتفاصيل الرحلة
+      navigate(`/booking/trips/${tripId}`);
     } catch (err: any) {
       alert("خطأ أثناء إنشاء الحجز: " + err.message);
     }
   };
 
   return (
-    <div className="p-6 max-w-lg mx-auto">
+    <div className="p-6 max-w-3xl mx-auto">
       <h1 className="text-xl font-bold mb-4">إضافة حجز جديد</h1>
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* اسم الراكب */}
+        {/* بيانات الراكب */}
         <div>
           <label className="block mb-1">اسم الراكب</label>
           <input
@@ -71,7 +69,6 @@ const BookingReservationCreatePage: React.FC = () => {
           />
         </div>
 
-        {/* رقم الهاتف */}
         <div>
           <label className="block mb-1">رقم الهاتف</label>
           <input
@@ -82,7 +79,6 @@ const BookingReservationCreatePage: React.FC = () => {
           />
         </div>
 
-        {/* نقطة الصعود */}
         <div>
           <label className="block mb-1">نقطة الصعود</label>
           <input
@@ -94,7 +90,6 @@ const BookingReservationCreatePage: React.FC = () => {
           />
         </div>
 
-        {/* ملاحظات */}
         <div>
           <label className="block mb-1">ملاحظات</label>
           <input
@@ -105,27 +100,43 @@ const BookingReservationCreatePage: React.FC = () => {
           />
         </div>
 
-        {/* اختيار المقعد */}
+        {/* ✅ خريطة المقاعد */}
         <div>
-          <label className="block mb-1">اختر المقعد</label>
-          {loadingSeats ? (
+          <label className="block mb-2 font-semibold">اختر المقعد</label>
+          {seatsLoading ? (
             <p>جارٍ تحميل المقاعد...</p>
+          ) : seatsError ? (
+            <p className="text-red-500">{seatsError}</p>
           ) : (
-            <select
-              value={seatId}
-              onChange={(e) => setSeatId(e.target.value)}
-              className="w-full border p-2 rounded"
-              required
-            >
-              <option value="">اختر مقعد</option>
-              {availableSeats.map((id) => (
-                <option key={id} value={id}>
-                  مقعد {id}
-                </option>
+            <div className="grid grid-cols-6 gap-2">
+              {seats.map((s) => (
+                <div
+                  key={s.seatId}
+                  onClick={() => !s.reserved && setSeatId(s.seatId.toString())}
+                  className={`p-2 border rounded text-center text-sm cursor-pointer ${
+                    s.reserved
+                      ? "bg-red-200 cursor-not-allowed"
+                      : seatId === s.seatId.toString()
+                      ? "bg-emerald-400 text-white"
+                      : "bg-green-100 hover:bg-green-200"
+                  }`}
+                >
+                  {s.row}-{s.col}
+                  {s.reserved && (
+                    <p className="text-xs text-gray-600">{s.passengerName}</p>
+                  )}
+                </div>
               ))}
-            </select>
+            </div>
           )}
         </div>
+
+        {/* ✅ إظهار المقعد المختار */}
+        {seatId && (
+          <p className="text-emerald-600 font-medium">
+            المقعد المختار: {seatId}
+          </p>
+        )}
 
         {/* الدفع */}
         <div className="flex items-center space-x-2 space-x-reverse">
@@ -151,7 +162,8 @@ const BookingReservationCreatePage: React.FC = () => {
 
         <button
           type="submit"
-          className="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700"
+          disabled={!seatId}
+          className="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700 disabled:bg-gray-400"
         >
           إنشاء الحجز
         </button>

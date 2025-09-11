@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import SecuritySidebar from "../../components/SecuritySidebar";
+import { useAuth } from "../../context/AuthContext"; // ✅
 
 const SecurityDashboard: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { user } = useAuth(); // ✅
+  const userInitial = user?.name ? user.name.charAt(0) : "؟";
 
   return (
     <div
@@ -23,8 +26,15 @@ const SecurityDashboard: React.FC = () => {
                 لوحة موظف الأمنية
               </h1>
               <p className="text-sm text-slate-600 mt-1">
-                مرحبًا بك، يمكنك إدارة سجلات التحقق الأمني
+                مرحبًا بك، {user?.name || "مستخدم"} 👋
               </p>
+            </div>
+            <div className="flex items-center">
+              <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-sm font-medium">
+                  {userInitial}
+                </span>
+              </div>
             </div>
           </div>
         </header>

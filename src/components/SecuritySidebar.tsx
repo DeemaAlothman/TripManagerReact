@@ -1,6 +1,6 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Shield, PlusCircle, LogOut, ChevronRight } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Shield, PlusCircle, LogOut, ChevronRight, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface SecuritySidebarProps {
@@ -13,15 +13,20 @@ const SecuritySidebar: React.FC<SecuritySidebarProps> = ({
   onToggleCollapse,
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { logout } = useAuth();
 
-  // ✅ تحديد الزر الفعّال
-  const isActiveRoute = (path: string) => {
-    if (path === "/security/logs") {
-      return location.pathname === "/security/logs";
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login");
+    } catch (err) {
+      console.error("Logout failed:", err);
     }
-    return location.pathname.startsWith(path);
   };
+
+  // ✅ دوال تحديد التلوين بدقة
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <div
@@ -54,9 +59,24 @@ const SecuritySidebar: React.FC<SecuritySidebarProps> = ({
         <ul className="space-y-2">
           <li>
             <Link
+              to="/security/me"
+              className={`flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ${
+                isActive("/security/me")
+                  ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md"
+                  : "hover:bg-slate-200"
+              }`}
+            >
+              <User className="w-5 h-5" />
+              {!isCollapsed && (
+                <span className="mr-3 font-medium">ملفي الشخصي</span>
+              )}
+            </Link>
+          </li>
+          <li>
+            <Link
               to="/security/logs"
               className={`flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ${
-                isActiveRoute("/security/logs")
+                isActive("/security/logs")
                   ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md"
                   : "hover:bg-slate-200"
               }`}
@@ -71,7 +91,7 @@ const SecuritySidebar: React.FC<SecuritySidebarProps> = ({
             <Link
               to="/security/logs/create"
               className={`flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ${
-                isActiveRoute("/security/logs/create")
+                isActive("/security/logs/create")
                   ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md"
                   : "hover:bg-slate-200"
               }`}
@@ -88,7 +108,7 @@ const SecuritySidebar: React.FC<SecuritySidebarProps> = ({
       {/* Logout */}
       <div className="p-4 border-t border-slate-200">
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="flex items-center w-full px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="w-5 h-5 mr-3" />

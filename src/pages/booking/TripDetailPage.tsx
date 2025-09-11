@@ -66,21 +66,29 @@ const TripDetailPage: React.FC = () => {
 
       {/* Tab Content */}
       {activeTab === "info" && (
-        <div>
-          <p>
-            <strong>من:</strong> {trip.originLabel} → <strong>إلى:</strong>{" "}
-            {trip.destinationLabel}
-          </p>
-          <p>
-            <strong>موعد المغادرة:</strong>{" "}
-            {new Date(trip.departureDt).toLocaleString("ar-SY")}
-          </p>
-          <p>
-            <strong>السائق:</strong> {trip.driverName || "-"}
-          </p>
-          <p>
-            <strong>الحالة:</strong> {trip.status}
-          </p>
+        <div className="space-y-3">
+          <div>
+            <label className="font-semibold text-slate-700">من → إلى:</label>
+            <p className="ml-2 inline">
+              {trip.originLabel} → {trip.destinationLabel}
+            </p>
+          </div>
+          <div>
+            <label className="font-semibold text-slate-700">
+              موعد المغادرة:
+            </label>
+            <p className="ml-2 inline">
+              {new Date(trip.departureDt).toLocaleString("ar-SY")}
+            </p>
+          </div>
+          <div>
+            <label className="font-semibold text-slate-700">السائق:</label>
+            <p className="ml-2 inline">{trip.driverName || "-"}</p>
+          </div>
+          <div>
+            <label className="font-semibold text-slate-700">الحالة:</label>
+            <p className="ml-2 inline">{trip.status}</p>
+          </div>
         </div>
       )}
 

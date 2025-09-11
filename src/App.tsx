@@ -47,6 +47,8 @@ import PassengerPage from "./pages/ops/PassengerPage";
 import OpsTripDetailsPage from "./pages/ops/OpsTripDetailsPage";
 import SecurityLogsTestPage from "./pages/security/SecurityLogsPage";
 import SecurityEditLogPage from "./pages/security/SecurityEditLogPage";
+import ProfilePage from "./pages/ProfilePage";
+import AdminTripDetailPage from "./pages/admin/TripDetailPage";
 
 // import BookingSeatMapPage from "./pages/booking/BookingSeatMapPage";
 // import BookingCustomersPage from "./pages/booking/BookingCustomersPage";
@@ -86,7 +88,7 @@ const AppRoutes: React.FC = () => {
         <Route path="users" element={<UsersPage />} />
         <Route path="bus-types" element={<BusTypesPage />} />
         <Route path="trips" element={<TripsPage />} />
-        <Route path="trips/:tripId" element={<TripDetailPage />} />
+        <Route path="trips/:tripId" element={<AdminTripDetailPage />} />
         <Route path="security-logs" element={<SecurityLogsPage />} />
         <Route path="security-logs/:id" element={<SecurityLogDetailPage />} />
       </Route>
@@ -100,7 +102,7 @@ const AppRoutes: React.FC = () => {
         }
       >
         <Route index element={<BookingHome />} />
-
+        <Route path="me" element={<ProfilePage />} />
         <Route path="trips" element={<BookingTripsPage />} />
         <Route path="trips/create" element={<BookingTripCreatePage />} />
         <Route path="trips/:tripId" element={<TripDetailPage />} />
@@ -129,6 +131,7 @@ const AppRoutes: React.FC = () => {
         }
       >
         <Route index element={<OpsHome />} />
+        <Route path="me" element={<ProfilePage />} />
         <Route path="trips" element={<OpsTripsPage />} />
         <Route path="trips/create" element={<OpsCreateTripPage />} />
         <Route path="trips/:tripId/edit" element={<OpsEditTripPage />} />
@@ -147,6 +150,7 @@ const AppRoutes: React.FC = () => {
         {/* الصفحة الرئيسية */}
         <Route index element={<SecurityHome />} />
         {/* السجلات */}
+        <Route path="me" element={<ProfilePage />} />
         <Route path="logs" element={<SecurityLogsTestPage />} />
         <Route path="logs/create" element={<SecurityCreateLogPage />} />
         <Route path="logs/:id/edit" element={<SecurityEditLogPage />} />{" "}

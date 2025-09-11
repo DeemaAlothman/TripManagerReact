@@ -1,7 +1,12 @@
 import React from "react";
-import { MapPin, UserPlus, FileText, Users } from "lucide-react";
+import { MapPin, UserPlus, FileText, Users, User } from "lucide-react";
 
 const dashboardCards = [
+  {
+    title: "ملفي الشخصي",
+    description: "إدارة معلوماتك الشخصية وتغيير كلمة المرور",
+    icon: User,
+  },
   {
     title: "الرحلات",
     description: "إدارة الرحلات وتعديلها أو حذفها",

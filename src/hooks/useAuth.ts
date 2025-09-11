@@ -1,3 +1,4 @@
+// src/hooks/useAuth.ts
 import { useState } from "react";
 import {
   signup,
@@ -8,7 +9,12 @@ import {
   updateMyProfile,
   changeMyPassword,
 } from "../services/authService";
-import type { User, AuthResponse, Credentials, PasswordChangeData } from "../type/types";
+import type {
+  User,
+  AuthResponse,
+  Credentials,
+  PasswordChangeData,
+} from "../type/types";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -61,7 +67,9 @@ export function useAuth() {
   const logoutUser = async () => {
     setLoading(true);
     try {
-      await logout(refreshToken!);
+      if (refreshToken) {
+        await logout(refreshToken);
+      }
       setUser(null);
       setAccessToken(null);
       setRefreshToken(null);
@@ -72,40 +80,43 @@ export function useAuth() {
     }
   };
 
-  const fetchProfile = async () => {
-    setLoading(true);
-    try {
-      const profile: User = await getMyProfile(accessToken!);
-      setUser(profile);
-      setLoading(false);
-    } catch (err: any) {
-      setError(err.message);
-      setLoading(false);
-    }
-  };
+const fetchProfile = async () => {
+  setLoading(true);
+  try {
+    const profile: User = await getMyProfile();
+    setUser(profile);
+    setLoading(false);
+  } catch (err: any) {
+    setError(err.message);
+    setLoading(false);
+  }
+};
 
-  const updateProfile = async (data: Partial<User>) => {
-    setLoading(true);
-    try {
-      const updatedProfile: User = await updateMyProfile(data, accessToken!);
-      setUser(updatedProfile);
-      setLoading(false);
-    } catch (err: any) {
-      setError(err.message);
-      setLoading(false);
-    }
-  };
+const updateProfile = async (data: Partial<User>) => {
+  setLoading(true);
+  try {
+    const updatedProfile: User = await updateMyProfile(data);
+    setUser(updatedProfile);
+    setLoading(false);
+    return updatedProfile;
+  } catch (err: any) {
+    setLoading(false);
+    throw err; // 🛑 خلي الـ ProfilePage يعرف الخطأ
+  }
+};
 
-  const changePassword = async (passwordData: PasswordChangeData) => {
-    setLoading(true);
-    try {
-      await changeMyPassword(passwordData, accessToken!);
-      setLoading(false);
-    } catch (err: any) {
-      setError(err.message);
-      setLoading(false);
-    }
-  };
+
+const changePassword = async (passwordData: PasswordChangeData) => {
+  setLoading(true);
+  try {
+    await changeMyPassword(passwordData);
+    setLoading(false);
+  } catch (err: any) {
+    setError(err.message);
+    setLoading(false);
+    throw err;
+  }
+};
 
   return {
     user,

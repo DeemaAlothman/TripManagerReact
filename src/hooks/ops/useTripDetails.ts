@@ -2,9 +2,10 @@ import { useState, useCallback } from "react";
 import type { Reservation } from "../../type/types";
 import type {
   AddPassengerData,
+  SeatMap,
   TripPaymentsSummary,
 } from "../../services/ops/tripDetailsService";
-import { generateReservationTicketService } from "../../services/ops/tripDetailsService";
+import { generateReservationTicketService, getSeatMapService } from "../../services/ops/tripDetailsService";
 
 import {
   getTripPassengersService,
@@ -98,7 +99,6 @@ export const useTripReport = () => {
     setError(null);
     try {
       const pdfBlob = await generateTripReportService(tripId);
-
       // إنشاء رابط تحميل للـ PDF
       const url = window.URL.createObjectURL(pdfBlob);
       const link = document.createElement("a");
@@ -107,7 +107,7 @@ export const useTripReport = () => {
       link.click();
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      setError(err?.response?.data?.error || "Failed to generate report");
+      setError(err?.response?.data?.error ||  "Failed to generate report");
     } finally {
       setLoading(false);
     }
@@ -148,3 +148,24 @@ export function useReservationTicket() {
 
   return { fetchTicket, loading, error };
 }
+
+export const useSeatMap = (tripId: string) => {
+  const [response, setResponse] = useState<ApiResponse<SeatMap>>({
+    loading: false,
+    error: null,
+  });
+
+  const fetchSeatMap = useCallback(async () => {
+    setResponse({ loading: true, error: null });
+    try {
+      const seatMap = await getSeatMapService(tripId);
+      setResponse({ data: seatMap, loading: false, error: null });
+      return seatMap;
+    } catch (error: any) {
+      setResponse({ loading: false, error: error.message });
+      throw error;
+    }
+  }, [tripId]);
+
+  return { ...response, fetchSeatMap };
+};

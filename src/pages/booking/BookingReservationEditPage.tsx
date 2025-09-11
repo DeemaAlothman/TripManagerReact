@@ -1,3 +1,4 @@
+// pages/booking/BookingReservationEditPage.tsx
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -34,7 +35,7 @@ const BookingReservationEditPage: React.FC = () => {
       paid: !!form.paid,
     });
     alert("تم حفظ التغييرات ✅");
-    navigate("/booking/reservations"); // 👈 يرجع لواجهة الحجوزات
+    navigate("/booking/reservations");
   };
 
   const handleDelete = async () => {
@@ -42,7 +43,7 @@ const BookingReservationEditPage: React.FC = () => {
     if (window.confirm("هل أنت متأكد من حذف هذا الحجز؟")) {
       await deleteReservation(id);
       alert("تم حذف الحجز ✅");
-      navigate("/booking/reservations"); // 👈 يرجع لواجهة الحجوزات
+      navigate("/booking/reservations");
     }
   };
 
@@ -52,43 +53,57 @@ const BookingReservationEditPage: React.FC = () => {
     <div className="p-6 max-w-lg mx-auto">
       <h1 className="text-xl font-bold mb-4">تعديل الحجز #{id}</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="passengerName"
-          placeholder="اسم الراكب"
-          value={form.passengerName || ""}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-          required
-        />
-        <input
-          name="phone"
-          placeholder="الهاتف"
-          value={form.phone || ""}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
-        <input
-          name="boardingPoint"
-          placeholder="نقطة الصعود"
-          value={form.boardingPoint || ""}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
-        <input
-          name="notes"
-          placeholder="ملاحظات"
-          value={form.notes || ""}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
-        <input
-          name="amount"
-          type="number"
-          placeholder="المبلغ"
-          value={form.amount ?? 0}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
+        <div>
+          <label className="block mb-1 text-slate-700">اسم الراكب</label>
+          <input
+            name="passengerName"
+            value={form.passengerName || ""}
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block mb-1 text-slate-700">رقم الهاتف</label>
+          <input
+            name="phone"
+            value={form.phone || ""}
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+          />
+        </div>
+
+        <div>
+          <label className="block mb-1 text-slate-700">نقطة الصعود</label>
+          <input
+            name="boardingPoint"
+            value={form.boardingPoint || ""}
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+          />
+        </div>
+
+        <div>
+          <label className="block mb-1 text-slate-700">ملاحظات</label>
+          <input
+            name="notes"
+            value={form.notes || ""}
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+          />
+        </div>
+
+        <div>
+          <label className="block mb-1 text-slate-700">المبلغ</label>
+          <input
+            name="amount"
+            type="number"
+            value={form.amount ?? 0}
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+          />
+        </div>
 
         <div className="flex items-center space-x-2 space-x-reverse">
           <input
@@ -102,14 +117,14 @@ const BookingReservationEditPage: React.FC = () => {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded"
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
           >
             حفظ التغييرات
           </button>
           <button
             type="button"
             onClick={handleDelete}
-            className="bg-red-600 text-white px-4 py-2 rounded"
+            className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
           >
             حذف
           </button>

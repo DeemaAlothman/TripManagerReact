@@ -76,3 +76,22 @@ export async function generateReservationTicketService(
   );
   return result.data;
 }
+export interface SeatMapItem {
+  seatId: number;
+  row: number;
+  col: number;
+  reserved: boolean;
+  reservationId?: string;
+  passengerName?: string;
+}
+
+export interface SeatMap {
+  tripId: string;
+  busTypeId: number;
+  seats: SeatMapItem[];
+}
+
+// GET خريطة المقاعد
+export async function getSeatMapService(tripId: string): Promise<SeatMap> {
+  return await apiRequest(`/ops/trips/${tripId}/steat`, "GET");
+}

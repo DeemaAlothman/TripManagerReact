@@ -31,9 +31,17 @@ const MyProfilePage: React.FC = () => {
       setName(updated.name);
       setPhone(updated.phone || "");
     } catch (err: any) {
-      setMessage(err.message);
+      const serverMsg = err.response?.data?.message || err.message;
+      if (serverMsg.includes("Phone already used")) {
+        setMessage("❌ رقم الهاتف مستخدم من قبل");
+      } else {
+        setMessage(`❌ ${serverMsg}`);
+      }
     }
   };
+
+
+
 
   const handleChangePassword = async () => {
     try {

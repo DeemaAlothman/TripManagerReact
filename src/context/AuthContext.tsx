@@ -1,9 +1,18 @@
+// src/context/AuthContext.tsx
 import React, { createContext, useState, useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import axios from "axios";
+import { logout as logoutService } from "../services/authService"; // ✅ دالة الباك
+
+interface User {
+  id: string;
+  name: string;
+  role: string;
+  phone?: string;
+}
 
 interface AuthContextType {
-  user: any;
+  user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
   login: (phone: string, password: string) => Promise<void>;
@@ -21,7 +30,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(
     localStorage.getItem("accessToken")
   );
@@ -31,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // تحميل اليوزر المخزن بأمان
+  // تحميل بيانات اليوزر من localStorage عند البداية
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("user");
@@ -43,39 +52,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("user");
     }
   }, []);
-const login = async (phone: string, password: string) => {
-  setLoading(true);
-  try {
-    const response = await axios.post("http://localhost:3000/api/auth/login", {
-      phone,
-      password,
-    });
 
-    // استخدم role من response كـ user object
-    const loggedUser = {
-      id: "1", // أو أي قيمة مناسبة
-      role: response.data.role,
-    };
+  // ===== Login =====
+  const login = async (phone: string, password: string) => {
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        "http://localhost:3000/api/auth/login",
+        {
+          phone,
+          password,
+        }
+      );
 
-    setUser(loggedUser);
-    setAccessToken(response.data.accessToken);
-    setRefreshToken(response.data.refreshToken);
+      // ✅ أخذ بيانات المستخدم من الباك
+      const loggedUser: User = {
+        id: response.data.user.id,
+        name: response.data.user.name,
+        role: response.data.role,
+        phone: response.data.user.phone,
+      };
 
-    localStorage.setItem("accessToken", response.data.accessToken);
-    localStorage.setItem("refreshToken", response.data.refreshToken);
-    localStorage.setItem("user", JSON.stringify(loggedUser));
+      setUser(loggedUser);
+      setAccessToken(response.data.accessToken);
+      setRefreshToken(response.data.refreshToken);
 
-    setError(null);
-  } catch (err: any) {
-    setError(err.response?.data?.message || "Login failed");
-    setUser(null);
-    setAccessToken(null);
-    setRefreshToken(null);
-  } finally {
-    setLoading(false);
-  }
-};
+      localStorage.setItem("accessToken", response.data.accessToken);
+      localStorage.setItem("refreshToken", response.data.refreshToken);
+      localStorage.setItem("user", JSON.stringify(loggedUser));
 
+      setError(null);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Login failed");
+      setUser(null);
+      setAccessToken(null);
+      setRefreshToken(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ===== Signup =====
   const signup = async (
     name: string,
     phone: string,
@@ -88,8 +105,14 @@ const login = async (phone: string, password: string) => {
         "http://localhost:3000/api/auth/signup",
         { name, phone, role, password }
       );
-      setUser(response.data.user);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      const newUser: User = {
+        id: response.data.user.id,
+        name: response.data.user.name,
+        role: response.data.user.role,
+        phone: response.data.user.phone,
+      };
+      setUser(newUser);
+      localStorage.setItem("user", JSON.stringify(newUser));
       setError(null);
     } catch (err: any) {
       setError(err.response?.data?.message || "Signup failed");
@@ -98,20 +121,21 @@ const login = async (phone: string, password: string) => {
     }
   };
 
-  const logout = async () => {
+  // ===== Logout =====
+  const logoutUser = async () => {
     setLoading(true);
     try {
       if (refreshToken) {
-        await axios.post("http://localhost:3000/api/auth/logout", {
-          refreshToken,
-        });
+        await logoutService(refreshToken); // ✅ استدعاء الباك
       }
       setUser(null);
       setAccessToken(null);
       setRefreshToken(null);
+
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
+
       setError(null);
     } catch (err: any) {
       setError(err.response?.data?.message || "Logout failed");
@@ -128,7 +152,7 @@ const login = async (phone: string, password: string) => {
         refreshToken,
         login,
         signup,
-        logout,
+        logout: logoutUser,
         loading,
         error,
       }}

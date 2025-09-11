@@ -1,10 +1,14 @@
-// pages/AdminDashboard.tsx
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
+import { useAuth } from "../context/AuthContext"; // 👈 استدعاء الـ Auth
 
 const AdminDashboard: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { user } = useAuth(); // 👈 جلب بيانات المستخدم
+
+  // لو في اسم مستخدم ناخد أول حرف، وإذا ما في نرجع للحرف الافتراضي
+  const userInitial = user?.name ? user.name.charAt(0) : "؟";
 
   return (
     <div
@@ -24,7 +28,7 @@ const AdminDashboard: React.FC = () => {
                 لوحة التحكم
               </h1>
               <p className="text-sm text-slate-600 mt-1">
-                مرحبًا بك مجددًا، إدارة نظامك بكفاءة
+                مرحبًا بك مجددًا، {user?.name || "مستخدم"} 👋
               </p>
             </div>
 
@@ -32,7 +36,9 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">أ</span>
+                  <span className="text-white text-sm font-medium">
+                    {userInitial}
+                  </span>
                 </div>
               </div>
             </div>
