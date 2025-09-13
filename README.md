@@ -1,69 +1,32 @@
-# React + TypeScript + Vite
+# TripManager React Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+واجهة مستخدم (Frontend) لتطبيق إدارة الرحلات ("TripManager") مبنية باستخدام **React + TypeScript + Vite**.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🔍 نظرة عامة
 
-## Expanding the ESLint configuration
+هذا المشروع يُكمل التطبيق الخلفي (Backend) ويتولى:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- عرض الرحلات المتاحة، تفاصيلها، وحالة الحجز.  
+- واجهة حجز المقاعد (Seat Map) تفاعلية للمستخدمين (Reservation Officer أو Trip Conductor).  
+- إدخال بيانات الركاب، اختيار أماكن الصعود، إدخال حالة الدفع.  
+- عرض السجلات والتقارير من الخلفية، مثل رحلة معينة، قائمة الركاب المدفوعين، إلخ.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+## 🛠️ المتطلبات
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Node.js (v16 أو أحدث)  
+- NPM أو Yarn  
+- Backend API متوفر (مسارات endpoints مثل `/trips`, `/reservations`, `/security`, الخ)  
+- متصفح حديث يدعم JavaScript/TypeScript  
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🚀 خطوات التشغيل محليًا
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. **نسخ المستودع**  
+   ```bash
+   git clone https://github.com/DeemaAlothman/TripManagerReact.git
+   cd TripManagerReact
