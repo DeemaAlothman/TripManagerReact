@@ -122,6 +122,7 @@ const AppRoutes: React.FC = () => {
         {/* <Route path="seats" element={<BookingSeatMapPage />} /> */}
         {/* <Route path="passengers" element={<BookingPassengersPage />} /> */}
       </Route>
+
       <Route
         path="/ops"
         element={

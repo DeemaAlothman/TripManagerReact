@@ -5,6 +5,7 @@ import {
   listBusTypes,
   generateSeatMapGrid,
   listSeatsByBusType,
+  toggleSeatStatus, // 🟢 استدعاء الخدمة الجديدة
 } from "../../services/admin/busTypeService";
 import type { BusType, Seat } from "../../type/types";
 
@@ -14,7 +15,7 @@ interface ApiResponse<T> {
   error: string | null;
 }
 
-// إنشاء نوع باص
+// 🟢 إنشاء نوع باص
 export const useCreateBusType = () => {
   const [response, setResponse] = useState<ApiResponse<BusType>>({
     loading: false,
@@ -39,7 +40,7 @@ export const useCreateBusType = () => {
   return { ...response, createBusType: execute };
 };
 
-// جلب قائمة الباصات
+// 🟢 جلب قائمة الباصات
 export const useListBusTypes = () => {
   const [response, setResponse] = useState<ApiResponse<BusType[]>>({
     loading: false,
@@ -61,7 +62,7 @@ export const useListBusTypes = () => {
   return { ...response, fetchBusTypes: fetch };
 };
 
-// توليد المقاعد
+// 🟢 توليد المقاعد (باستخدام left/right/lastRowSeats)
 export const useGenerateSeatMapGrid = () => {
   const [response, setResponse] = useState<ApiResponse<any>>({
     loading: false,
@@ -69,10 +70,22 @@ export const useGenerateSeatMapGrid = () => {
   });
 
   const execute = useCallback(
-    async (id: number, rows: number, cols: number) => {
+    async (
+      id: number,
+      rows: number,
+      leftSeats: number,
+      rightSeats: number,
+      lastRowSeats: number
+    ) => {
       setResponse({ loading: true, error: null });
       try {
-        const result = await generateSeatMapGrid(id, rows, cols);
+        const result = await generateSeatMapGrid(
+          id,
+          rows,
+          leftSeats,
+          rightSeats,
+          lastRowSeats
+        );
         setResponse({ data: result, loading: false, error: null });
         return result;
       } catch (error: any) {
@@ -86,7 +99,7 @@ export const useGenerateSeatMapGrid = () => {
   return { ...response, generateSeatMapGrid: execute };
 };
 
-// جلب المقاعد
+// 🟢 جلب المقاعد
 export const useListSeatsByBusType = () => {
   const [response, setResponse] = useState<ApiResponse<Seat[]>>({
     loading: false,
@@ -106,4 +119,29 @@ export const useListSeatsByBusType = () => {
   }, []);
 
   return { ...response, fetchSeats: fetch };
+};
+
+// 🟢 تبديل حالة المقعد (available / blocked)
+export const useToggleSeatStatus = () => {
+  const [response, setResponse] = useState<ApiResponse<Seat>>({
+    loading: false,
+    error: null,
+  });
+
+  const execute = useCallback(
+    async (seatId: number, status: "available" | "blocked") => {
+      setResponse({ loading: true, error: null });
+      try {
+        const updatedSeat = await toggleSeatStatus(seatId, status);
+        setResponse({ data: updatedSeat, loading: false, error: null });
+        return updatedSeat;
+      } catch (error: any) {
+        setResponse({ loading: false, error: error.message });
+        throw error;
+      }
+    },
+    []
+  );
+
+  return { ...response, toggleSeat: execute };
 };

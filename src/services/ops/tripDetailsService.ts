@@ -80,7 +80,8 @@ export interface SeatMapItem {
   seatId: number;
   row: number;
   col: number;
-  reserved: boolean;
+  number?: number; // 🟢 رقم المقعد (اختياري)
+  status: "available" | "blocked" | "reserved" | "held"; // 🟢 حالة المقعد
   reservationId?: string;
   passengerName?: string;
 }
@@ -88,8 +89,15 @@ export interface SeatMapItem {
 export interface SeatMap {
   tripId: string;
   busTypeId: number;
+  layout: {
+    rows: number;
+    leftSeats: number;
+    rightSeats: number;
+    lastRowSeats: number;
+  };
   seats: SeatMapItem[];
 }
+
 
 // GET خريطة المقاعد
 export async function getSeatMapService(tripId: string): Promise<SeatMap> {

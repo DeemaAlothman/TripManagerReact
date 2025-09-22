@@ -15,7 +15,7 @@ interface AuthContextType {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
-  login: (phone: string, password: string) => Promise<void>;
+  login: (name: string, password: string) => Promise<void>; // ✅ صار name
   signup: (
     name: string,
     phone: string,
@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // تحميل بيانات اليوزر من localStorage عند البداية
+  // ✅ تحميل بيانات اليوزر من localStorage عند البداية
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem("user");
@@ -54,18 +54,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ===== Login =====
-  const login = async (phone: string, password: string) => {
+  const login = async (name: string, password: string) => {
     setLoading(true);
     try {
       const response = await axios.post(
         "http://localhost:3000/api/auth/login",
         {
-          phone,
+          name, // ✅ صار يرسل name بدل phone
           password,
         }
       );
 
-      // ✅ أخذ بيانات المستخدم من الباك
       const loggedUser: User = {
         id: response.data.user.id,
         name: response.data.user.name,

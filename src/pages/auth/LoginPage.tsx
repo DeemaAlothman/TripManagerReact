@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Phone, Lock } from "lucide-react";
+import { User, Lock } from "lucide-react";
 
 const UserRole = {
   Admin: "admin",
@@ -11,16 +11,11 @@ const UserRole = {
 } as const;
 
 const LoginPage: React.FC = () => {
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
 
   const { login, loading, error, user } = useAuth();
   const navigate = useNavigate();
-
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   await login(phone, password);
-  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,9 +25,10 @@ const LoginPage: React.FC = () => {
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
 
-    await login(phone, password);
+    // ✅ تمرير name و password بشكل منفصل
+    await login(name, password);
   };
-  // استخدام useEffect لمراقبة تغير user
+
   useEffect(() => {
     if (user) {
       switch (user.role) {
@@ -68,19 +64,19 @@ const LoginPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-semibold text-gray-700">
-              Phone
+              Username
             </label>
             <div className="relative mt-1">
-              <Phone
+              <User
                 className="absolute left-3 top-3 text-emerald-500"
                 size={20}
               />
               <input
                 type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full pl-12 pr-3 py-2.5 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition-colors"
-                placeholder="Enter your phone"
+                placeholder="Enter your username"
                 required
               />
             </div>
@@ -115,7 +111,7 @@ const LoginPage: React.FC = () => {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        {/* <p className="mt-6 text-center text-sm text-gray-600">
           Don’t have an account?{" "}
           <span
             onClick={() => navigate("/signup")}
@@ -123,7 +119,7 @@ const LoginPage: React.FC = () => {
           >
             Create one here
           </span>
-        </p>
+        </p> */}
       </div>
     </div>
   );
