@@ -13,6 +13,33 @@ interface ApiResponse<T> {
   loading: boolean;
   error: string | null;
 }
+import { fetchTripReservations } from "../../services/ops/OpstripService";
+import type { Reservation } from "../../type/types";
+
+export const useTripReservations = (tripId: string) => {
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadReservations = useCallback(async () => {
+    if (!tripId) return;
+    setLoading(true);
+    try {
+      const data = await fetchTripReservations(tripId);
+      setReservations(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [tripId]);
+
+  useEffect(() => {
+    loadReservations();
+  }, [loadReservations]);
+
+  return { reservations, loading, error, loadReservations };
+};
 
 export const useCreateTrip = () => {
   const [response, setResponse] = useState<ApiResponse<Trip>>({

@@ -1,6 +1,32 @@
 import { apiRequest } from "../../utils/api";
 import type { Trip } from "../../type/types";
 
+
+
+// export interface Reservation {
+//   id: string;
+//   seatId: number | null;
+//   row: number | null;
+//   col: number | null;
+//   passengerName: string;
+//   phone: string | null;
+//   boardingPoint: string | null;
+//   notes: string | null;
+//   paid: boolean;
+//   amount: number;
+// }
+import type { Reservation } from "../../type/types";
+
+// 🟢 جلب الحجوزات لرحلة معينة
+export async function fetchTripReservations(
+  tripId: string
+): Promise<Reservation[]> {
+  return apiRequest<Reservation[]>(
+    `/booking/trips/${tripId}/reservations`,
+    "GET"
+  );
+}
+
 export async function fetchBookingTrips(): Promise<Trip[]> {
   return apiRequest<Trip[]>("/booking/trips", "GET");
 }

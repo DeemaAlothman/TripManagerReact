@@ -81,10 +81,13 @@ const PassengerPage: React.FC = () => {
   } = useSeatMap(tripId!);
 
   // State management
-  const [form, setForm] = useState<AddPassengerData>({
-    passengerName: "",
-    seatId: null,
-  });
+ const [form, setForm] = useState<AddPassengerData>({
+   passengerName: "",
+   seatId: null,
+   boardingPoint: "",
+   amount: 0,
+ });
+
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>(
     {}
   );
@@ -443,6 +446,44 @@ const renderBusLayout = () => {
                   بيانات الحجز
                 </h2>
               </div>
+              {/* Boarding point */}
+              <div>
+                <label className="block font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  <FaMapMarkerAlt className="text-blue-500" />
+                  مكان الصعود
+                </label>
+                <input
+                  type="text"
+                  name="boardingPoint"
+                  value={form.boardingPoint}
+                  onChange={handleChange}
+                  className="w-full border-2 rounded-lg p-3 text-right transition-all duration-200
+        focus:outline-none focus:ring-2 focus:ring-blue-200
+        border-gray-300 focus:border-blue-500"
+                  placeholder="أدخل مكان الصعود"
+                  required
+                />
+              </div>
+
+              {/* Amount */}
+              <div>
+                <label className="block font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  <FaTicketAlt className="text-blue-500" />
+                  المبلغ
+                </label>
+                <input
+                  type="number"
+                  name="amount"
+                  value={form.amount}
+                  onChange={handleChange}
+                  className="w-full border-2 rounded-lg p-3 text-right transition-all duration-200
+        focus:outline-none focus:ring-2 focus:ring-blue-200
+        border-gray-300 focus:border-blue-500"
+                  placeholder="أدخل المبلغ"
+                  required
+                  min={0}
+                />
+              </div>
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Passenger name */}
@@ -457,25 +498,19 @@ const renderBusLayout = () => {
                     value={form.passengerName}
                     onChange={handleChange}
                     className={`
-                      w-full border-2 rounded-lg p-3 text-right transition-all duration-200
-                      focus:outline-none focus:ring-2 focus:ring-blue-200
-                      ${
-                        validationErrors.passengerName
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-gray-300 focus:border-blue-500"
-                      }
-                    `}
+        w-full border-2 rounded-lg p-3 text-right transition-all duration-200
+        focus:outline-none focus:ring-2 focus:ring-blue-200
+        ${
+          validationErrors.passengerName
+            ? "border-red-500 focus:border-red-500"
+            : "border-gray-300 focus:border-blue-500"
+        }
+      `}
                     placeholder="أدخل اسم الراكب"
                     required
-                    aria-describedby={
-                      validationErrors.passengerName ? "name-error" : undefined
-                    }
                   />
                   {validationErrors.passengerName && (
-                    <p
-                      id="name-error"
-                      className="text-red-500 text-sm mt-1 flex items-center gap-1"
-                    >
+                    <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                       <FaExclamationTriangle />
                       {validationErrors.passengerName}
                     </p>
@@ -683,3 +718,4 @@ const renderBusLayout = () => {
 };
 
 export default PassengerPage;
+

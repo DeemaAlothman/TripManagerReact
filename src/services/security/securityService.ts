@@ -1,5 +1,5 @@
 import { apiRequest } from "../../utils/api";
-import type { SecurityLog } from "../../type/types";
+import type { SecurityLogInput } from "../../type/types";
 
 // 🟢 جلب جميع السجلات
 export async function getSecurityLogsService(params?: {
@@ -13,39 +13,49 @@ export async function getSecurityLogsService(params?: {
     total: number;
     page: number;
     pageSize: number;
-    items: SecurityLog[];
+    items: SecurityLogInput[];
   }>(`/security/security-logs${query ? `?${query}` : ""}`, "GET");
+}
+export async function createSecurityLogService(data: SecurityLogInput) {
+  return await apiRequest<SecurityLogInput>("/security/logs", "POST", data);
 }
 
 // 🟢 جلب سجل واحد
 export async function getSecurityLogService(id: string) {
-  return await apiRequest<SecurityLog>(`/security/security-logs/${id}`, "GET");
+  return await apiRequest<SecurityLogInput>(
+    `/security/security-logs/${id}`,
+    "GET"
+  );
 }
 
 // 🟢 إنشاء سجل جديد
-export async function createSecurityLogService(data: {
-  tripId: string;
-  reservationId?: string;
-  nationalId: string;
-  firstName: string;
-  lastName: string;
-  gender: "M" | "F";
-  fatherName?: string;
-  motherName?: string;
-  birthDate?: string;
-  issuePlace?: string;
-  phone?: string;
-  notes?: string;
-}) {
-  return await apiRequest<SecurityLog>("/security/logs", "POST", data);
-}
+// export async function createSecurityLogService(data: {
+//   tripId: string;
+//   reservationId?: string;
+//   nationalId: string;
+//   firstName: string;
+//   lastName: string;
+//   gender: "M" | "F";
+//   fatherName?: string;
+//   motherName?: string;
+//   birthDate?: string;
+//   issuePlace?: string;
+//   phone?: string;
+//   notes?: string;
+// }) {
+//   return await apiRequest<SecurityLog>("/security/logs", "POST", data);
+// }
 
 // 🟢 تحديث سجل
 export async function updateSecurityLogService(
   id: string,
-  data: Partial<SecurityLog>
+  data: Partial<SecurityLogInput>
 ) {
-  return await apiRequest<SecurityLog>(`/security/logs/${id}`, "PATCH", data);
+  return await apiRequest<SecurityLogInput>(
+    `/security/logs/${id}`,
+    "PATCH",
+    data
+  );
 }
 
 // 🟢 حذف سجل

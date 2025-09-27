@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import type { SecurityLog } from "../../type/types";
+// hooks/security/useSecurityLogs.ts
+import { useState, useCallback, useEffect } from "react";
 import {
   getSecurityLogsService,
   getSecurityLogService,
@@ -7,85 +7,80 @@ import {
   updateSecurityLogService,
   deleteSecurityLogService,
 } from "../../services/security/securityService";
+import type { SecurityLogInput } from "../../type/types";
 
-interface LogsParams {
+// 🟢 جلب كل السجلات مع فلترة
+export function useSecurityLogs(params?: {
   tripId?: string;
   date?: string;
   page?: number;
   pageSize?: number;
-}
-
-// 🟢 جلب قائمة السجلات
-export const useSecurityLogs = (params?: LogsParams) => {
-  const [logs, setLogs] = useState<SecurityLog[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+}) {
+  const [logs, setLogs] = useState<SecurityLogInput[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchLogs = useCallback(async () => {
+  const loadLogs = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
-      const result = await getSecurityLogsService(params);
-      setLogs(result.items || []);
-      setTotal(result.total || 0);
-      setPage(result.page || 1);
+      const res = await getSecurityLogsService(params);
+      setLogs(res.items);
     } catch (err: any) {
-      setError(err.message || "فشل في جلب السجلات");
+      setError(err.message || "خطأ في جلب السجلات");
     } finally {
       setLoading(false);
     }
-  }, [params?.tripId, params?.date, params?.page, params?.pageSize]);
+  }, [params]);
 
   useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+    loadLogs();
+    // ⛔ منع الـ loop: نستدعي مرة أولى فقط
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  return { logs, total, page, loading, error, fetchLogs };
-};
+  return { logs, loading, error, reload: loadLogs };
+}
 
 // 🟢 جلب سجل واحد
-export const useSecurityLog = (id?: string) => {
-  const [log, setLog] = useState<SecurityLog | null>(null);
+export function useSecurityLog(id?: string) {
+  const [log, setLog] = useState<SecurityLogInput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchLog = useCallback(async () => {
+  const loadLog = useCallback(async () => {
     if (!id) return;
     setLoading(true);
-    setError(null);
     try {
-      const result = await getSecurityLogService(id);
-      setLog(result);
+      const res = await getSecurityLogService(id);
+      setLog(res);
     } catch (err: any) {
-      setError(err.message || "فشل في جلب السجل");
+      setError(err.message || "خطأ في جلب السجل");
     } finally {
       setLoading(false);
     }
   }, [id]);
 
   useEffect(() => {
-    if (id) fetchLog();
-  }, [id, fetchLog]);
+    loadLog();
+    // ⛔ منع loop إضافي
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
-  return { log, loading, error, fetchLog };
-};
+  return { log, loading, error, reload: loadLog };
+}
 
-// 🟢 إنشاء سجل
-export const useCreateSecurityLog = () => {
+// 🟢 إنشاء سجل جديد
+export function useCreateSecurityLog() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const createLog = async (
-    data: Parameters<typeof createSecurityLogService>[0]
-  ) => {
+  const createLog = async (data: SecurityLogInput) => {
     setLoading(true);
     setError(null);
     try {
       return await createSecurityLogService(data);
     } catch (err: any) {
-      setError(err.message || "فشل في إنشاء السجل");
+      setError(err.response?.data?.message || "خطأ أثناء الإنشاء");
       throw err;
     } finally {
       setLoading(false);
@@ -93,20 +88,20 @@ export const useCreateSecurityLog = () => {
   };
 
   return { createLog, loading, error };
-};
+}
 
 // 🟢 تحديث سجل
-export const useUpdateSecurityLog = () => {
+export function useUpdateSecurityLog() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const updateLog = async (id: string, data: Partial<SecurityLog>) => {
+  const updateLog = async (id: string, data: Partial<SecurityLogInput>) => {
     setLoading(true);
     setError(null);
     try {
       return await updateSecurityLogService(id, data);
     } catch (err: any) {
-      setError(err.message || "فشل في تحديث السجل");
+      setError(err.response?.data?.message || "خطأ أثناء التحديث");
       throw err;
     } finally {
       setLoading(false);
@@ -114,10 +109,10 @@ export const useUpdateSecurityLog = () => {
   };
 
   return { updateLog, loading, error };
-};
+}
 
 // 🟢 حذف سجل
-export const useDeleteSecurityLog = () => {
+export function useDeleteSecurityLog() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,7 +122,7 @@ export const useDeleteSecurityLog = () => {
     try {
       return await deleteSecurityLogService(id);
     } catch (err: any) {
-      setError(err.message || "فشل في حذف السجل");
+      setError(err.response?.data?.message || "خطأ أثناء الحذف");
       throw err;
     } finally {
       setLoading(false);
@@ -135,4 +130,4 @@ export const useDeleteSecurityLog = () => {
   };
 
   return { deleteLog, loading, error };
-};
+}

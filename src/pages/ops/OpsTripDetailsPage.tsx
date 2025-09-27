@@ -4,9 +4,11 @@ import { useGetTrip } from "../../hooks/ops/OpsuseTrips";
 import {
   useTripPassengers,
   useTripPaymentsSummary,
-  useTripReport, // ✅ تقرير الرحلة
-  useReservationTicket, // ✅ تذكرة الراكب
+  useTripReport,
+  useReservationTicket,
 } from "../../hooks/ops/useTripDetails";
+import { useTripReservations } from "../../hooks/ops/OpsuseTrips";
+import type { Reservation } from "../../type/types";
 
 const OpsTripDetailsPage: React.FC = () => {
   const { tripId } = useParams<{ tripId: string }>();
@@ -35,9 +37,9 @@ const OpsTripDetailsPage: React.FC = () => {
   } = useTripPaymentsSummary();
 
   const {
+    fetchReport,
     loading: loadingReport,
     error: reportError,
-    fetchReport,
   } = useTripReport();
 
   const {
@@ -46,30 +48,35 @@ const OpsTripDetailsPage: React.FC = () => {
     error: ticketError,
   } = useReservationTicket();
 
+  // 🆕 الحجوزات
+  const {
+    reservations,
+    loading: loadingReservations,
+    error: reservationsError,
+    loadReservations,
+  } = useTripReservations(tripId || "");
+
   // ==== Data Fetch ====
   useEffect(() => {
     if (tripId) {
       fetchTrip(tripId);
       fetchPassengers(tripId);
       fetchSummary(tripId);
+      loadReservations();
     }
-  }, [tripId, fetchTrip, fetchPassengers, fetchSummary]);
+  }, [tripId, fetchTrip, fetchPassengers, fetchSummary, loadReservations]);
 
   // ==== Handlers ====
   const handleCreateReservation = () => {
-    if (tripId) {
-      navigate(`/ops/Passenger/${tripId}`);
-    }
+    if (tripId) navigate(`/ops/Passenger/${tripId}`);
   };
 
   const handleDownloadReport = () => {
-    if (tripId) {
-      fetchReport(tripId); // ✅ تقرير الرحلة PDF
-    }
+    if (tripId) fetchReport(tripId);
   };
 
   // ==== Loading & Error States ====
-  if (loadingTrip || loadingPassengers || loadingSummary)
+  if (loadingTrip || loadingPassengers || loadingSummary || loadingReservations)
     return <p className="p-6">جاري تحميل بيانات الرحلة...</p>;
   if (tripError)
     return (
@@ -83,6 +90,12 @@ const OpsTripDetailsPage: React.FC = () => {
     return (
       <p className="p-6 text-red-500">
         خطأ في جلب ملخص الدفعات: {summaryError}
+      </p>
+    );
+  if (reservationsError)
+    return (
+      <p className="p-6 text-red-500">
+        خطأ في جلب الحجوزات: {reservationsError}
       </p>
     );
   if (!trip) return <p className="p-6">لم يتم العثور على الرحلة</p>;
@@ -198,12 +211,14 @@ const OpsTripDetailsPage: React.FC = () => {
                 <td className="p-2">{paymentsSummary.totalPaid}</td>
               </tr>
               <tr className="border-b">
-                <td className="p-2 font-semibold">   عدد الركاب الذين قاموا بالدفع</td>
+                <td className="p-2 font-semibold">
+                  عدد الركاب الذين قاموا بالدفع
+                </td>
                 <td className="p-2">{paymentsSummary.paidCount}</td>
               </tr>
               <tr>
                 <td className="p-2 font-semibold">
-                      عدد الركاب الذين لم يدفعو
+                  عدد الركاب الذين لم يدفعوا
                 </td>
                 <td className="p-2">{paymentsSummary.unpaidCount}</td>
               </tr>
@@ -211,6 +226,45 @@ const OpsTripDetailsPage: React.FC = () => {
           </table>
         ) : (
           <p>لا يوجد بيانات دفعات</p>
+        )}
+      </div>
+
+      {/* Reservations Table */}
+      <div className="bg-white shadow rounded p-4">
+        <h2 className="text-xl font-bold mb-4">
+          كل الحجوزات ({reservations?.length || 0})
+        </h2>
+        {reservations && reservations.length > 0 ? (
+          <table className="min-w-full border border-gray-300">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="p-2 border">الاسم</th>
+                <th className="p-2 border">الهاتف</th>
+                <th className="p-2 border">المقعد</th>
+                <th className="p-2 border">المبلغ</th>
+                <th className="p-2 border">الحالة</th>
+                <th className="p-2 border">ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reservations.map((r) => (
+                <tr key={r.id} className="border-b">
+                  <td className="p-2 border">{r.passengerName}</td>
+                  <td className="p-2 border">{r.phone || "—"}</td>
+                  <td className="p-2 border">
+                    {r.seat ? `صف ${r.seat.row} - كرسي ${r.seat.col}` : "—"}
+                  </td>
+                  <td className="p-2 border">{r.amount ?? 0}</td>
+                  <td className="p-2 border">
+                    {r.paid ? "مدفوع" : "غير مدفوع"}
+                  </td>
+                  <td className="p-2 border">{r.notes || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p>لا يوجد حجوزات</p>
         )}
       </div>
 

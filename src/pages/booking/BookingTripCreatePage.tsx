@@ -1,19 +1,31 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Select, { type SingleValue } from "react-select";
 import {
   createBookingTrip,
   getAllBusesService,
   type BusType,
 } from "../../services/booking/tripService";
 
+type BusOption = { value: number; label: string };
+
+interface FormState {
+  originLabel: string;
+  destinationLabel: string;
+  departureDt: string;
+  durationMinutes: string; // نحتفظ فيها كنص لسهولة الإدخال ثم نحولها عند الإرسال
+  driverName: string;
+  busTypeId: number | null; // رقم أو null
+}
+
 const BookingTripCreatePage: React.FC = () => {
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<FormState>({
     originLabel: "",
     destinationLabel: "",
     departureDt: "",
     durationMinutes: "",
     driverName: "",
-    busTypeId: "",
+    busTypeId: null,
   });
 
   const [buses, setBuses] = useState<BusType[]>([]);
@@ -32,19 +44,49 @@ const BookingTripCreatePage: React.FC = () => {
     fetchBuses();
   }, []);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  // نولد الخيارات مع التأكد أن value رقم
+  const options: BusOption[] = buses.map((bus) => ({
+    value:
+      typeof (bus as any).id === "number"
+        ? (bus as any).id
+        : Number((bus as any).id),
+    label: `${bus.name} (عدد المقاعد: ${bus.seats?.length ?? 0})`,
+  }));
+
+  // القيمة المختارة (للـ react-select)
+  const selectedOption: BusOption | null =
+    form.busTypeId !== null
+      ? options.find((o) => o.value === form.busTypeId) || null
+      : null;
+
+  const handleBusChange = (opt: SingleValue<BusOption>) => {
+    setForm({ ...form, busTypeId: opt?.value ?? null });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (form.busTypeId === null) {
+      // react-select ما فيه required افتراضي، فنتأكد يدويًا
+      alert("يرجى اختيار نوع الباص");
+      return;
+    }
+
     await createBookingTrip({
-      ...form,
-      durationMinutes: Number(form.durationMinutes),
-      busTypeId: Number(form.busTypeId),
+      originLabel: form.originLabel,
+      destinationLabel: form.destinationLabel,
+      departureDt: form.departureDt,
+      durationMinutes: form.durationMinutes
+        ? Number(form.durationMinutes)
+        : undefined, // اختياري
+      driverName: form.driverName || undefined, // اختياري
+      busTypeId: form.busTypeId, // رقم مضمون
     });
+
     navigate("/booking/trips");
   };
 
@@ -58,6 +100,7 @@ const BookingTripCreatePage: React.FC = () => {
           value={form.originLabel}
           onChange={handleChange}
           className="w-full border p-2 rounded"
+          required
         />
         <input
           name="destinationLabel"
@@ -65,6 +108,7 @@ const BookingTripCreatePage: React.FC = () => {
           value={form.destinationLabel}
           onChange={handleChange}
           className="w-full border p-2 rounded"
+          required
         />
         <input
           name="departureDt"
@@ -72,37 +116,39 @@ const BookingTripCreatePage: React.FC = () => {
           value={form.departureDt}
           onChange={handleChange}
           className="w-full border p-2 rounded"
+          required
         />
+
+        {/* ✅ الحقول الاختيارية */}
         <input
           name="driverName"
-          placeholder="اسم السائق"
+          placeholder="اسم السائق (اختياري)"
           value={form.driverName}
           onChange={handleChange}
           className="w-full border p-2 rounded"
         />
         <input
           name="durationMinutes"
-          placeholder="مدة الرحلة (دقائق)"
+          placeholder="مدة الرحلة (دقائق) (اختياري)"
           value={form.durationMinutes}
           onChange={handleChange}
           className="w-full border p-2 rounded"
+          inputMode="numeric"
         />
 
-        {/* ✅ اختيار نوع الباص من قائمة */}
-        <select
-          name="busTypeId"
-          value={form.busTypeId}
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-          required
-        >
-          <option value="">اختر نوع الباص</option>
-          {buses.map((bus) => (
-            <option key={bus.id} value={bus.id}>
-              {bus.name} (عدد المقاعد: {bus.seats.length})
-            </option>
-          ))}
-        </select>
+        {/* ✅ اختيار نوع الباص مع بحث مدموج */}
+        <div>
+          <label className="block mb-1 text-sm font-medium">نوع الباص</label>
+          <Select<BusOption, false>
+            options={options}
+            value={selectedOption}
+            onChange={handleBusChange}
+            isSearchable
+            placeholder="اختر نوع الباص..."
+            className="w-full"
+            classNamePrefix="rs"
+          />
+        </div>
 
         <button
           type="submit"

@@ -1,5 +1,11 @@
 import { apiRequest } from "../../utils/api";
 import type { Trip } from "../../type/types";
+import type { Reservation } from "../../type/types";
+
+// جلب كل الحجوزات لرحلة
+export async function fetchTripReservations(tripId: string) {
+  return apiRequest<Reservation[]>(`/ops/trips/${tripId}/reservations`, "GET");
+}
 
 // 🟢 إنشاء رحلة جديدة
 export async function createTripService(data: {

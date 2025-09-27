@@ -2,19 +2,27 @@ import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useBookingTrip } from "../../hooks/booking/useBookingTrips";
 import { useSeatMap } from "../../hooks/booking/useSeatMap";
-import { MdEventSeat } from "react-icons/md";
-import { FaInfoCircle, FaMapMarkerAlt } from "react-icons/fa";
+import { useReservations } from "../../hooks/booking/useReservations";
+import { FaMapMarkerAlt, FaClock, FaUser, FaCheck } from "react-icons/fa";
+import type { Reservation } from "../../type/types";
 
 const TripDetailPage: React.FC = () => {
   const { tripId } = useParams<{ tripId: string }>();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"info" | "seats">("info");
+  const [showSeats, setShowSeats] = useState(false);
 
   // ✅ بيانات الرحلة
   const { trip, loading, error } = useBookingTrip(tripId!);
 
   // ✅ خريطة المقاعد
   const { seats, loading: seatsLoading } = useSeatMap(tripId!);
+
+  // ✅ الحجوزات
+  const {
+    reservations,
+    loading: loadingReservations,
+    error: reservationsError,
+  } = useReservations(tripId!);
 
   if (loading) return <p>جارٍ تحميل تفاصيل الرحلة...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
@@ -24,13 +32,13 @@ const TripDetailPage: React.FC = () => {
   const getSeatClass = (status?: string) => {
     switch (status) {
       case "reserved":
-        return "bg-gradient-to-br from-red-400 to-red-600 text-white border-red-300 cursor-not-allowed shadow-lg";
+        return "bg-red-500 text-white cursor-not-allowed";
       case "blocked":
-        return "bg-gradient-to-br from-gray-400 to-gray-600 text-white border-gray-300 cursor-not-allowed shadow-md";
+        return "bg-gray-500 text-white cursor-not-allowed";
       case "available":
-        return "bg-gradient-to-br from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white border-emerald-300 cursor-pointer shadow-lg hover:shadow-emerald-300/40 hover:scale-105";
+        return "bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer";
       default:
-        return "bg-gradient-to-br from-gray-300 to-gray-500 text-white border-gray-200 cursor-not-allowed";
+        return "bg-gray-300 text-white cursor-not-allowed";
     }
   };
 
@@ -46,12 +54,13 @@ const TripDetailPage: React.FC = () => {
 
   return (
     <div className="p-6">
+      {/* أزرار علويّة */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">تفاصيل الرحلة #{trip.id}</h1>
         <div className="space-x-3 space-x-reverse">
           <button
             onClick={() => navigate(`/booking/trips/${trip.id}/edit`)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700"
           >
             تعديل الرحلة
           </button>
@@ -59,123 +68,131 @@ const TripDetailPage: React.FC = () => {
             onClick={() =>
               navigate(`/booking/trips/${trip.id}/reservations/create`)
             }
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg shadow hover:bg-emerald-700 transition"
+            className="px-4 py-2 bg-emerald-600 text-white rounded-lg shadow hover:bg-emerald-700"
           >
             + إضافة حجز جديد
+          </button>
+          <button
+            onClick={() => setShowSeats(true)}
+            className="px-4 py-2 bg-gray-700 text-white rounded-lg shadow hover:bg-gray-800"
+          >
+            🪑 عرض المقاعد
           </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex space-x-4 border-b mb-4">
-        <button
-          className={`px-4 py-2 ${
-            activeTab === "info"
-              ? "border-b-2 border-emerald-500 font-semibold text-emerald-600"
-              : "text-gray-600"
-          }`}
-          onClick={() => setActiveTab("info")}
-        >
-          المعلومات
-        </button>
-        <button
-          className={`px-4 py-2 ${
-            activeTab === "seats"
-              ? "border-b-2 border-emerald-500 font-semibold text-emerald-600"
-              : "text-gray-600"
-          }`}
-          onClick={() => setActiveTab("seats")}
-        >
-          خريطة المقاعد
-        </button>
+      {/* 🟢 معلومات الرحلة */}
+      <div className="w-full md:w-2/3 mb-6">
+        <h2 className="text-lg font-bold mb-3">معلومات الرحلة</h2>
+        <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
+          <tbody>
+            <tr className="border-b">
+              <td className="px-4 py-3 font-semibold text-slate-700 flex items-center gap-2">
+                <FaMapMarkerAlt className="text-emerald-600" /> من → إلى
+              </td>
+              <td className="px-4 py-3">
+                {trip.originLabel} → {trip.destinationLabel}
+              </td>
+            </tr>
+            <tr className="border-b">
+              <td className="px-4 py-3 font-semibold text-slate-700 flex items-center gap-2">
+                <FaClock className="text-emerald-600" /> موعد المغادرة
+              </td>
+              <td className="px-4 py-3">
+                {new Date(trip.departureDt).toLocaleString("ar-SY")}
+              </td>
+            </tr>
+            <tr className="border-b">
+              <td className="px-4 py-3 font-semibold text-slate-700 flex items-center gap-2">
+                <FaUser className="text-emerald-600" /> السائق
+              </td>
+              <td className="px-4 py-3">{trip.driverName || "-"}</td>
+            </tr>
+            <tr>
+              <td className="px-4 py-3 font-semibold text-slate-700 flex items-center gap-2">
+                <FaCheck className="text-emerald-600" /> الحالة
+              </td>
+              <td className="px-4 py-3">{trip.status}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === "info" && (
-        <div className="space-y-3">
-          <div>
-            <label className="font-semibold text-slate-700">من → إلى:</label>
-            <p className="ml-2 inline">
-              {trip.originLabel} → {trip.destinationLabel}
-            </p>
-          </div>
-          <div>
-            <label className="font-semibold text-slate-700">
-              موعد المغادرة:
-            </label>
-            <p className="ml-2 inline">
-              {new Date(trip.departureDt).toLocaleString("ar-SY")}
-            </p>
-          </div>
-          <div>
-            <label className="font-semibold text-slate-700">السائق:</label>
-            <p className="ml-2 inline">{trip.driverName || "-"}</p>
-          </div>
-          <div>
-            <label className="font-semibold text-slate-700">الحالة:</label>
-            <p className="ml-2 inline">{trip.status}</p>
-          </div>
-        </div>
-      )}
+      {/* 🟢 جدول الحجوزات */}
+      <div className="w-full md:w-2/3 mb-6">
+        <h2 className="text-lg font-bold mb-3">الحجوزات</h2>
+        {loadingReservations ? (
+          <p>جارٍ تحميل الحجوزات...</p>
+        ) : reservationsError ? (
+          <p className="text-red-500">{reservationsError}</p>
+        ) : reservations.length === 0 ? (
+          <p className="text-gray-500">لا توجد حجوزات لهذه الرحلة</p>
+        ) : (
+          <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="px-4 py-2 border">#</th>
+                <th className="px-4 py-2 border">المقعد</th>
+                <th className="px-4 py-2 border">الاسم</th>
+                <th className="px-4 py-2 border">الهاتف</th>
+                <th className="px-4 py-2 border">نقطة الصعود</th>
+                <th className="px-4 py-2 border">ملاحظات</th>
+                <th className="px-4 py-2 border">مدفوع</th>
+                <th className="px-4 py-2 border">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reservations.map((r, idx) => (
+                <tr key={r.id} className="border-t">
+                  <td className="px-4 py-2 border">{idx + 1}</td>
+                  <td className="px-4 py-2 border">
+                    {r.seat ? `صف ${r.seat.row} - كرسي ${r.seat.col}` : "—"}
+                  </td>
 
-      {activeTab === "seats" && (
-        <div>
+                  <td className="px-4 py-2 border">{r.passengerName}</td>
+                  <td className="px-4 py-2 border">{r.phone || "-"}</td>
+                  <td className="px-4 py-2 border">{r.boardingPoint || "-"}</td>
+                  <td className="px-4 py-2 border">{r.notes || "-"}</td>
+                  <td className="px-4 py-2 border">{r.paid ? "✔️" : "❌"}</td>
+                  <td className="px-4 py-2 border">{r.amount} ل.س</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* 🔵 Sidebar المقاعد */}
+      {showSeats && (
+        <div className="fixed top-0 left-0 w-96 h-full bg-white shadow-2xl border-r p-6 z-50 flex flex-col">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-bold">خريطة المقاعد</h2>
+            <button
+              onClick={() => setShowSeats(false)}
+              className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+            >
+              إغلاق ✖
+            </button>
+          </div>
           {seatsLoading ? (
             <p>جارٍ تحميل المقاعد...</p>
           ) : (
-            <div className="space-y-4 mt-4">
+            <div className="space-y-4 overflow-y-auto flex-1">
               {rows.map((rowNumber) => {
                 const rowSeats = seatsByRow[rowNumber].sort(
                   (a, b) => a.col - b.col
                 );
-                const isLastRow = rowNumber === Math.max(...rows);
-
-                // 🟢 إذا آخر صف → بدون ممر
-                if (isLastRow) {
-                  return (
-                    <div
-                      key={rowNumber}
-                      className="flex items-center justify-center gap-3 bg-white/60 rounded-xl p-4 border border-gray-200 shadow-sm"
-                    >
-                      {rowSeats.map((seat) => (
-                        <div
-                          key={seat.seatId}
-                          onClick={() =>
-                            seat.status === "available" &&
-                            navigate(
-                              `/booking/trips/${trip.id}/reservations/create?seatId=${seat.seatId}`
-                            )
-                          }
-                          className={`relative group w-16 h-16 flex flex-col items-center justify-center rounded-xl font-bold transition-all duration-300 border-2 ${getSeatClass(
-                            seat.status
-                          )}`}
-                        >
-                          <MdEventSeat className="text-2xl mb-1" />
-                          <span className="text-xs font-bold">
-                            {seat.row}-{seat.col}
-                          </span>
-                          {seat.status === "reserved" && seat.passengerName && (
-                            <div className="absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                              {seat.passengerName}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  );
-                }
-
-                // 🔵 باقي الصفوف مع الممر
                 const leftSeats = rowSeats.filter((s) => s.col <= 2);
                 const rightSeats = rowSeats.filter((s) => s.col > 2);
+                const isLastRow = rowNumber === Math.max(...rows);
 
                 return (
                   <div
                     key={rowNumber}
-                    className="flex items-center justify-center gap-8 bg-white/60 rounded-xl p-4 border border-gray-200 shadow-sm"
+                    className="flex justify-center gap-6 py-1"
                   >
                     {/* يسار */}
-                    <div className="flex gap-3">
+                    <div className="flex gap-2">
                       {leftSeats.map((seat) => (
                         <div
                           key={seat.seatId}
@@ -185,32 +202,24 @@ const TripDetailPage: React.FC = () => {
                               `/booking/trips/${trip.id}/reservations/create?seatId=${seat.seatId}`
                             )
                           }
-                          className={`relative group w-16 h-16 flex flex-col items-center justify-center rounded-xl font-bold transition-all duration-300 border-2 ${getSeatClass(
+                          className={`w-12 h-12 flex items-center justify-center rounded-md border-2 text-xs font-bold ${getSeatClass(
                             seat.status
                           )}`}
                         >
-                          <MdEventSeat className="text-2xl mb-1" />
-                          <span className="text-xs font-bold">
-                            {seat.row}-{seat.col}
-                          </span>
-                          {seat.status === "reserved" && seat.passengerName && (
-                            <div className="absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                              {seat.passengerName}
-                            </div>
-                          )}
+                          {seat.row}-{seat.col}
                         </div>
                       ))}
                     </div>
 
-                    {/* ممر */}
-                    <div className="flex flex-col items-center px-6">
-                      <span className="text-xs text-blue-600 font-semibold">
+                    {/* الممر يظهر إلا إذا كان آخر صف */}
+                    {!isLastRow && (
+                      <div className="w-8 flex items-center justify-center text-xs text-blue-600">
                         ممر
-                      </span>
-                    </div>
+                      </div>
+                    )}
 
                     {/* يمين */}
-                    <div className="flex gap-3">
+                    <div className="flex gap-2">
                       {rightSeats.map((seat) => (
                         <div
                           key={seat.seatId}
@@ -220,19 +229,11 @@ const TripDetailPage: React.FC = () => {
                               `/booking/trips/${trip.id}/reservations/create?seatId=${seat.seatId}`
                             )
                           }
-                          className={`relative group w-16 h-16 flex flex-col items-center justify-center rounded-xl font-bold transition-all duration-300 border-2 ${getSeatClass(
+                          className={`w-12 h-12 flex items-center justify-center rounded-md border-2 text-xs font-bold ${getSeatClass(
                             seat.status
                           )}`}
                         >
-                          <MdEventSeat className="text-2xl mb-1" />
-                          <span className="text-xs font-bold">
-                            {seat.row}-{seat.col}
-                          </span>
-                          {seat.status === "reserved" && seat.passengerName && (
-                            <div className="absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                              {seat.passengerName}
-                            </div>
-                          )}
+                          {seat.row}-{seat.col}
                         </div>
                       ))}
                     </div>
